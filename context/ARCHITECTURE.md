@@ -1,0 +1,60 @@
+# Architecture
+
+## Current (Step 1, awaiting verification)
+- `client/`: Vite + React starter, port 5173.
+- `server/`: Express 5, ES modules. `src/server.js` starts the process; `src/app.js` holds middleware and routes. Port 5000.
+- The two are not connected yet. No database, queue or integrations.
+
+## Planned (NOT implemented)
+Modular monolith: one backend codebase, two processes (API and worker).
+
+```mermaid
+flowchart LR
+  UI[React client] -->|REST /api| API[Express API]
+  API --> DB[(MongoDB Atlas)]
+  API --> AI[Groq API]
+  API -->|add job| R[(Redis / BullMQ)]
+  R --> W[Worker]
+  W --> DB
+  W --> G[Gmail API]
+  API --> G
+  W --> T[Telegram]
+```
+
+### Layers
+routes → controllers (HTTP) → services (business logic) → models. Workers call the same services.
+
+### Folders
+```
+client/src/  api/ components/ pages/ hooks/ context/ lib/
+server/src/  config/ routes/ controllers/ services/ models/ middleware/
+             validators/ utils/ queues/ workers/ app.js server.js worker.js
+server/tests/
+```
+Folders are created when first needed.
+
+### Authentication
+Email + password, hashed; JWT in an httpOnly cookie. Same origin through the Vite proxy (local) and a Vercel rewrite (production). Google OAuth only connects Gmail.
+
+### AI drafting
+Service builds a prompt from profile, contact and campaign (all treated as data) → Groq returns JSON → schema validation and code checks (job ID, links, numbers) → saved as a Draft → human review.
+
+### Sending
+```mermaid
+stateDiagram-v2
+  [*] --> queued: approved draft
+  queued --> sending: atomic claim
+  sending --> sent: Gmail returns ids
+  sending --> failed: definite rejection
+  sending --> unknown: timeout or crash
+  unknown --> sent: found in Sent mail
+  unknown --> needs_review: cannot confirm
+  failed --> queued: safe retry
+```
+Before every send, re-check: approval hash matches, not suppressed, no reply, within window and daily limit.
+
+### Reply detection
+Poll only stored thread IDs. Distinguish human replies from auto-replies and bounces. A reply cancels pending follow-ups. Later: History API + Pub/Sub push.
+
+### Follow-ups
+Due check → draft generated → user notified → approval → send. Never automatic.

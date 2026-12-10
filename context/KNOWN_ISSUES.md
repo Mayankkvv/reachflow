@@ -1,0 +1,11 @@
+# Known issues and limitations
+
+No code bugs recorded. These are design risks.
+
+| ID | Description | Feature | Proposed resolution | Status |
+|---|---|---|---|---|
+| KI-001 | Google OAuth in "Testing" status expires refresh tokens after 7 days; Gmail read scopes are restricted and public release needs verification, possibly a security assessment | Gmail | Test users during development; document limit; decide publishing status in Phase 6 | Open |
+| KI-002 | Gmail send has no idempotency key. Whether a custom header survives for reconciliation is untested | Sending | Test in Phase 6 | Open |
+| KI-003 | Render free web services sleep after 15 idle minutes; free types exclude background workers | Deployment | Decide hosting in Phase 11 | Open |
+| KI-004 | Jest with ES modules needs `--experimental-vm-modules` | Testing | Configure with the first test | Open |
+| KI-005 | BullMQ idle polling can exhaust Upstash free quota (500K commands/month); Redis has no official native Windows build | Queue | Choose provider and tune worker in Phase 7 | Open |
