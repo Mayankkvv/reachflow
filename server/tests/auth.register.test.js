@@ -11,7 +11,8 @@ const validBody = {
   password: 'correct horse battery staple',
 };
 
-const send = (body) => request(app).post('/api/auth/register').send(body);
+const send = (body) =>
+  request(app).post('/api/auth/register').set('X-ReachFlow-Client', 'test').send(body);
 
 afterEach(() => jest.restoreAllMocks());
 

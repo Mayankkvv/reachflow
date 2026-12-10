@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
     },
     // select: false -> normal queries never return the hash
     passwordHash: { type: String, required: true, select: false },
+    // Increased on logout, which makes older login tokens invalid
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true } // adds createdAt and updatedAt
 );

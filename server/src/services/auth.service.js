@@ -2,8 +2,11 @@ import argon2 from 'argon2';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 
+// Used when the email is unknown, so both failures take similar time
+const dummyHash = argon2.hash('not-a-real-password');
+
 // Allow-list of fields that may leave the server
-function toPublicUser(user) {
+export function toPublicUser(user) {
   return {
     id: user._id.toString(),
     name: user.name,
@@ -26,4 +29,20 @@ export async function registerUser({ name, email, password }) {
     }
     throw error;
   }
+}
+
+// Returns the full user document so the controller can create the session
+export async function authenticateUser({ email, password }) {
+  const user = await User.findOne({ email }).select('+passwordHash');
+  const passwordOk = await argon2.verify(user?.passwordHash ?? (await dummyHash), password);
+
+  // Same message for both cases: don't reveal which one was wrong
+  if (!user || !passwordOk) {
+    throw new AppError(401, 'Incorrect email or password');
+  }
+  return user;
+}
+
+export async function endSessions(userId) {
+  await User.updateOne({ _id: userId }, { $inc: { tokenVersion: 1 } });
 }

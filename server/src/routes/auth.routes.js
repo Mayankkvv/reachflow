@@ -1,12 +1,15 @@
 import { Router } from 'express';
-import { register } from '../controllers/auth.controller.js';
-import { authLimiter } from '../middleware/rateLimit.js';
+import { getCurrentUser, login, logout, register } from '../controllers/auth.controller.js';
+import { loginLimiter, registerLimiter } from '../middleware/rateLimit.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
-import { registerSchema } from '../validators/auth.validator.js';
+import { loginSchema, registerSchema } from '../validators/auth.validator.js';
 
 const router = Router();
 
-// Runs left to right: limit, then validate, then create
-router.post('/register', authLimiter, validate(registerSchema), register);
+router.post('/register', registerLimiter, validate(registerSchema), register);
+router.post('/login', loginLimiter, validate(loginSchema), login);
+router.get('/me', requireAuth, getCurrentUser);
+router.post('/logout', requireAuth, logout);
 
 export default router;
