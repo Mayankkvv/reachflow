@@ -1,7 +1,7 @@
 # Setup guide (Windows PowerShell)
 
 ## Required
-Node.js 22.12+ (current LTS recommended) with npm, Git, VS Code.
+Node.js 22.22+ (current LTS recommended) with npm, Git, VS Code.
 
 ## Install
 ```powershell
@@ -22,7 +22,12 @@ cd client; npm run dev    # http://localhost:5173
 
 ## Environment variables
 Names live in `server/.env.example`. Real values only in `server/.env` (never committed).
-Current: NODE_ENV, PORT.
+Current: NODE_ENV, PORT, MONGODB_URI.
+
+## MongoDB Atlas
+1. Free cluster. 2. Database user with `readWrite` on `reachflow` only. 3. Add your current IP under Network Access.
+4. Connect -> Drivers, copy the string, add `/reachflow` before `?`, put it in `server/.env`.
+If you see `querySrv ECONNREFUSED`, use the non-SRV `mongodb://` string.
 
 ## Services not configured yet
-MongoDB (Step 2), Groq (Phase 5), Google OAuth (Phase 6), Redis and worker (Phase 7), Telegram (Phase 10).
+Groq (Phase 5), Google OAuth (Phase 6), Redis and worker (Phase 7), Telegram (Phase 10).

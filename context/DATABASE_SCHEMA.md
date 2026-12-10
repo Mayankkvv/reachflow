@@ -1,6 +1,6 @@
 # Database schema
 
-No Mongoose models exist yet. Everything below is PLANNED. Fields, types, defaults and validation are recorded when each model is built.
+Atlas database `reachflow` is connected. No Mongoose models exist yet. Everything below is PLANNED. Fields, types, defaults and validation are recorded when each model is built.
 
 | Collection | Holds | References | Planned unique index |
 |---|---|---|---|

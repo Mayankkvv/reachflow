@@ -3,16 +3,16 @@
 Legend: Implemented / Verified / Partial / Not implemented / Blocked
 
 - **Phase:** 1, Project Foundation
-- **Completed and verified features:** none yet
-- **Under development:** Step 1 (project initialization). Instructions issued, waiting for the user to run and confirm.
-- **Not started:** everything in Phases 2–11
+- **Completed and verified:** Step 1 (project initialization), Step 2 (MongoDB + health check), as confirmed by the user
+- **Under development:** Step 3 (connect React to the API). Instructions issued, awaiting results.
+- **Not started:** Phases 2–11
 
 | Area | Status |
 |---|---|
-| Frontend | Not verified (Vite React starter, Step 1) |
-| Backend | Not verified (Express `GET /`, Step 1) |
+| Frontend | Vite React starter verified; Step 3 UI not yet verified |
+| Backend | Verified: `GET /`, `GET /api/health` |
 | API integrations (Groq, Gmail, Telegram) | Not implemented |
-| Database (MongoDB Atlas) | Not configured |
+| Database | Verified: MongoDB Atlas connected (database `reachflow`), no models |
 | Redis and worker | Not implemented |
 | Gmail integration | Not implemented |
 | Deployment | Not deployed |

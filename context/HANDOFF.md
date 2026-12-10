@@ -2,10 +2,12 @@
 
 **ReachFlow:** AI referral and outreach CRM for job seekers. Every email and follow-up needs explicit user approval; AI never invents facts.
 
-**Stack:** React + Vite, Node + Express 5 (ESM), JavaScript only. Planned: Tailwind, MongoDB Atlas, Groq, Redis + BullMQ, Gmail API, Telegram.
+**Stack in use:** React + Vite, Node + Express 5 (ESM), Mongoose, MongoDB Atlas. JavaScript only. Step 3 adds Tailwind, React Router, Axios, Lucide. Planned: Groq, Redis + BullMQ, Gmail API, Telegram.
 
-**Phase:** 1. **Last completed step:** none verified. **Current step:** 1 (issued, awaiting user's results).
-**Next after confirmation:** record Step 1 in PROGRESS_LOG, then Step 2 (MongoDB Atlas + /api/health).
+**Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
+
+**Phase:** 1. **Last verified step:** 2 (MongoDB + GET /api/health). **Current step:** 3 (issued, awaiting results).
+**Next after confirmation:** Phase 2, Step 4: User model and registration (password hashing, validation, first tests).
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.
@@ -13,7 +15,7 @@
 - Complete files, Windows PowerShell, npm, no TypeScript, WSL or Docker.
 - Check official docs for changing APIs. Never ask for secrets.
 
-**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 to D-010 are proposals not yet confirmed).
+**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 to D-010 are proposals not yet confirmed; D-003 is needed for Phase 2).
 **Blockers:** none. **Risks:** KNOWN_ISSUES.md.
 
 **Commands:** `npm run dev` in `server/` and in `client/`.

@@ -1,9 +1,12 @@
 # Architecture
 
-## Current (Step 1, awaiting verification)
-- `client/`: Vite + React starter, port 5173.
-- `server/`: Express 5, ES modules. `src/server.js` starts the process; `src/app.js` holds middleware and routes. Port 5000.
-- The two are not connected yet. No database, queue or integrations.
+## Current (verified through Step 2)
+- `client/`: Vite + React starter, port 5173. Not yet connected to the API (Step 3).
+- `server/`: Express 5, ES modules, port 5000.
+  - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
+  - `config/env.js` validates variables; `config/db.js` owns the connection.
+  - `app.js` -> `routes/health.routes.js` -> `controllers/health.controller.js` (database ping, 3s limit).
+- MongoDB Atlas connected. No models, queue or integrations.
 
 ## Planned (NOT implemented)
 Modular monolith: one backend codebase, two processes (API and worker).
