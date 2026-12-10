@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+// strictObject rejects unknown fields, e.g. someone sending "role": "admin"
+export const registerSchema = z.strictObject({
+  name: z
+    .string('Name is required')
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(80, 'Name is too long'),
+  email: z
+    .string('Email is required')
+    .trim()
+    .toLowerCase()
+    .pipe(z.email('Enter a valid email address').max(254, 'Email is too long')),
+  // Long passphrases beat symbol rules. No trimming: spaces are allowed
+  password: z
+    .string('Password is required')
+    .min(15, 'Password must be at least 15 characters')
+    .max(128, 'Password is too long'),
+});
