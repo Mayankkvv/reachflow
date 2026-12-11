@@ -1,6 +1,6 @@
 # Architecture
 
-## Current (verified through Step 6)
+## Current (verified through Step 7)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.

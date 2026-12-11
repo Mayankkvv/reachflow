@@ -19,3 +19,4 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 | D-013 | Tests and database | real test DB / stubbed model calls | Stub model calls; fast, no setup | Indexes checked manually; add real-DB tests later | Accepted |
 | D-014 | Forged requests | CSRF token / custom header + Fetch Metadata | Header checks plus SameSite=Lax; no token state | Every client must send the header | Accepted |
 | D-015 | Revoking sessions | stateless JWT / token version | tokenVersion on User, 1-day tokens | One DB read per request; logout ends all devices | Accepted |
+| D-016 | Where the master profile lives | own collection / inside User | Embedded in User, replaced as a whole by PUT; one owner, bounded size | Excluded from queries unless selected | Accepted |

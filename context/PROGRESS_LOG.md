@@ -39,3 +39,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported everything passed (browser checks including /status)
 - Issue met: server could not reach Atlas until the network access / connection was sorted out
 - Commit: not recorded
+
+## 2026-12-11, Phase 2, Step 7: master profile API
+- What: embedded profile schema, GET/PUT /api/profile, validation
+- Files: server/src/{models/profile.schema.js,models/User.js,validators/profile.validator.js,services/profile.service.js,controllers/profile.controller.js,routes/profile.routes.js,app.js}, tests/profile.test.js
+- Tests: user reported all tests passed
+- Commit: not recorded

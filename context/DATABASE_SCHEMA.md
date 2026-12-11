@@ -11,7 +11,11 @@ Atlas database `reachflow` is connected. ## Implemented
 | tokenVersion | Number | no | default 0; raised on logout |
 | createdAt, updatedAt | Date | auto | timestamps |
 
-No references yet. Master profile fields will be added later.
+| profile | Subdocument | no | `select: false`; see below |
+
+`profile` (`models/profile.schema.js`, no `_id`s): fullName (required, 80), college, degree (120), graduationYear (1950–2100 or null), introduction (1000), skills [String 40] (max 50, de-duplicated), projects [name*, description, achievements (max 6 of 200), url] (max 10), experience [title*, organization*, type enum, startDate/endDate "YYYY-MM", description] (max 10), links {github, linkedin, portfolio}.
+
+No references yet.
 
 ## Planned
 The table below includes later additions to User.

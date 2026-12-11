@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 2. **Last verified step:** 6 (auth screens). **Current step:** 7 (master profile API, issued).
-**Next after confirmation:** Step 8, master profile UI.
+**Phase:** 2. **Last verified step:** 7 (profile API). **Current step:** 8 (profile UI, issued).
+**Next after confirmation:** Step 9, resume upload (agree D-004 storage first).
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.

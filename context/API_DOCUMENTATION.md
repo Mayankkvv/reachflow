@@ -36,8 +36,16 @@ Send header `X-ReachFlow-Client`; requests marked cross-site or same-site are re
 
 Files for these: `routes/auth.routes.js`, `controllers/auth.controller.js`, `services/auth.service.js`, `middleware/requireAuth.js`, `utils/session.js`
 
+### GET /api/profile
+- Auth: session cookie. 200: `data.profile` (null if never saved). Errors: 401
+
+### PUT /api/profile
+- Auth: session cookie + client header. Body: whole profile (replaces it); only `fullName` required; links must be http(s); unknown fields rejected
+- 200: saved `data.profile`. Errors: 400, 401, 403
+- Files: `routes/profile.routes.js`, `controllers/profile.controller.js`, `services/profile.service.js`, `validators/profile.validator.js`
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-/api/auth, /api/profile, /api/resumes, /api/contacts, /api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics
+/api/resumes, /api/contacts, /api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics

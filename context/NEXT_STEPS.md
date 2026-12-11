@@ -1,14 +1,13 @@
 # Next steps
 
-- **Phase:** 2. **Current step:** 7, master profile API.
-- **Exact next task:** user runs Step 7 and shares results.
-- **Prerequisites:** Step 6 committed.
-- **Files:** server/src/{models/profile.schema.js,models/User.js,validators/,services/,controllers/,routes/profile.routes.js,app.js}, tests/profile.test.js
-- **Expected:** logged-in user can save and read their profile.
-- **Tests:** `npm test`; Postman GET/PUT /api/profile, bad link, logged out.
+- **Phase:** 2. **Current step:** 8, master profile UI.
+- **Exact next task:** user runs Step 8 and shares results.
+- **Prerequisites:** Step 7 committed.
+- **Files:** client/src/{api/profile.js,lib/profileForm.js,components/{FormField,FormSection,ListSection,Layout}.jsx,pages/ProfilePage.jsx,App.jsx}
+- **Expected:** profile can be edited, saved and is still there after reload.
+- **Tests:** browser checks, `npm run lint`, `npm run build`.
 
 ## Rest of Phase 2
-- Step 8: master profile UI
 - Step 9: resume upload
 
 ## Later phases
