@@ -1,24 +1,5 @@
 import { z } from 'zod';
-
-// Optional text: missing becomes an empty string
-const text = (max) =>
-  z.string().trim().max(max, `Must be at most ${max} characters`).default('');
-
-const required = (label, max) =>
-  z
-    .string(`${label} is required`)
-    .trim()
-    .min(1, `${label} is required`)
-    .max(max, `Must be at most ${max} characters`);
-
-// Only web links. This blocks dangerous values such as "javascript:..."
-const isWebUrl = (value) =>
-  URL.canParse(value) && ['http:', 'https:'].includes(new URL(value).protocol);
-
-const link = text(200).refine(
-  (value) => value === '' || isWebUrl(value),
-  'Enter a full link starting with https://'
-);
+import { link, required, text } from './common.js';
 
 const month = text(7).refine(
   (value) => value === '' || /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
