@@ -57,3 +57,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: server/src/{models/Resume.js,middleware/{upload,rateLimit}.js,services/resume.service.js,controllers/resume.controller.js,routes/resume.routes.js,app.js}, tests/resume.test.js, client/src/{api/resumes.js,pages/ResumesPage.jsx,components/Layout.jsx,App.jsx}
 - Tests: user reported it worked
 - Commit: not recorded
+
+## 2026-12-11, Phase 3, Step 10: contacts API
+- What: Contact model, create/list/read/update/delete, search, filters, pagination; shared validator helpers
+- Files: server/src/{models/Contact.js,validators/{common.js,contact.validator.js,profile.validator.js},middleware/validate.js,services/contact.service.js,controllers/contact.controller.js,routes/contact.routes.js,app.js}, tests/contact.test.js
+- Tests: user reported Step 10 done (detailed output not shared)
+- Commit: not recorded

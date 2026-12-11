@@ -27,13 +27,28 @@ Atlas database `reachflow` is connected. ## Implemented
 
 Unique index: user + sha256.
 
+### contacts (`server/src/models/Contact.js`)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| user | ObjectId -> users | yes | owner |
+| fullName | String | yes | max 80 |
+| email | String | yes | lowercase, max 254 |
+| company, jobTitle | String | no | max 120 |
+| relationshipType | String | no | alumni, college-senior, hr, recruiter, employee, other (default) |
+| linkedinUrl | String | no | http(s), max 200 |
+| notes | String | no | max 2000; untrusted text for the AI |
+| status | String | no | active (default), archived |
+| createdAt, updatedAt | Date | auto | timestamps |
+
+Unique index: user + email. Index: user + createdAt.
+Later collections that point to a contact must be deleted along with it.
+
 ## Planned
 The table below includes later additions to User.
 
 | Collection | Holds | References | Planned unique index |
 |---|---|---|---|
 | User | account, password hash, master profile, encrypted integrations | | email |
-| Contact | details, relationship type, notes | User | userId + email |
 | Campaign | job details, JD, status | User, Resume | |
 | Outreach | one contact in one campaign; stage, timeline | User, Contact, Campaign | userId + campaignId + contactId |
 | Draft | subject, body, version, status, approval hash, prompt version | Outreach | |

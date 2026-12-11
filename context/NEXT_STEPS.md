@@ -1,14 +1,13 @@
 # Next steps
 
-- **Phase:** 3. **Current step:** 10, contacts API.
-- **Exact next task:** user runs Step 10 and shares results.
-- **Prerequisites:** Steps 8 and 9 committed.
-- **Files:** server/src/{models/Contact.js,validators/{common.js,contact.validator.js,profile.validator.js},middleware/validate.js,services/contact.service.js,controllers/contact.controller.js,routes/contact.routes.js,app.js}, server/tests/contact.test.js
-- **Expected:** contacts can be added, listed, searched, edited and deleted; same email twice gives 409.
-- **Tests:** `npm test` (35), Postman checks against Atlas.
+- **Phase:** 3. **Current step:** 11, contacts screen.
+- **Exact next task:** user runs Step 11 and shares results.
+- **Prerequisites:** Step 10 committed.
+- **Files:** client/src/{api/contacts.js,lib/contactOptions.js,components/{ContactForm,Layout}.jsx,pages/ContactsPage.jsx,App.jsx}
+- **Expected:** contacts can be added, searched, filtered, edited, archived and deleted in the browser.
+- **Tests:** browser checks, `npm run lint`, `npm run build`.
 
 ## Rest of Phase 3
-- Step 11: contacts screen
 - Step 12: CSV import with validation and duplicate handling
 - Step 13: Do Not Contact (suppression) list
 

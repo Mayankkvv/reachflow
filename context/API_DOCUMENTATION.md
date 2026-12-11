@@ -54,8 +54,20 @@ Files for these: `routes/auth.routes.js`, `controllers/auth.controller.js`, `ser
 
 Files: `routes/resume.routes.js`, `controllers/resume.controller.js`, `services/resume.service.js`, `middleware/upload.js`
 
+### Contacts (session cookie required; POST, PUT and DELETE also need the client header)
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/contacts?search&relationshipType&status&page&limit (limit max 100, default 20) | 200 `data.contacts`, `data.pagination` | 400, 401 |
+| POST /api/contacts | 201 `data.contact` | 400, 401, 403, 409 duplicate email |
+| GET /api/contacts/:id | 200 | 401, 404 |
+| PUT /api/contacts/:id (replaces the whole contact) | 200 | 400, 401, 403, 404, 409 |
+| DELETE /api/contacts/:id | 200 | 401, 403, 404 |
+
+Body: fullName*, email*, company, jobTitle, relationshipType, linkedinUrl, notes, status.
+Files: `routes/contact.routes.js`, `controllers/contact.controller.js`, `services/contact.service.js`, `validators/contact.validator.js`
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-/api/contacts (Step 10, not yet verified), /api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics
+/api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics
