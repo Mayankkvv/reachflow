@@ -41,6 +41,7 @@ export default function Layout() {
                 <NavLink to="/dashboard" className={navClass}>Dashboard</NavLink>
                 <NavLink to="/profile" className={navClass}>Profile</NavLink>
                 <NavLink to="/resumes" className={navClass}>Resumes</NavLink>
+                <NavLink to="/contacts" className={navClass}>Contacts</NavLink>
                 <button
                   type="button"
                   onClick={handleLogout}

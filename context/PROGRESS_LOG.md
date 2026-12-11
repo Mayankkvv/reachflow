@@ -63,3 +63,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: server/src/{models/Contact.js,validators/{common.js,contact.validator.js,profile.validator.js},middleware/validate.js,services/contact.service.js,controllers/contact.controller.js,routes/contact.routes.js,app.js}, tests/contact.test.js
 - Tests: user reported Step 10 done (detailed output not shared)
 - Commit: not recorded
+
+## 2026-12-11, Phase 3, Step 11: contacts screen
+- What: list with search, filters and pages; add, edit, archive and delete
+- Files: client/src/{api/contacts.js,lib/contactOptions.js,components/{ContactForm,Layout}.jsx,pages/ContactsPage.jsx,App.jsx}
+- Tests: user reported the step done (detailed output not shared)
+- Commit: not recorded

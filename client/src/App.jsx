@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import { GuestRoute, ProtectedRoute } from './components/routeGuards.jsx'
+import ContactsPage from './pages/ContactsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="resumes" element={<ResumesPage />} />
+          <Route path="contacts" element={<ContactsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

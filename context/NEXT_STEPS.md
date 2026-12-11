@@ -1,15 +1,15 @@
 # Next steps
 
-- **Phase:** 3. **Current step:** 11, contacts screen.
-- **Exact next task:** user runs Step 11 and shares results.
-- **Prerequisites:** Step 10 committed.
-- **Files:** client/src/{api/contacts.js,lib/contactOptions.js,components/{ContactForm,Layout}.jsx,pages/ContactsPage.jsx,App.jsx}
-- **Expected:** contacts can be added, searched, filtered, edited, archived and deleted in the browser.
-- **Tests:** browser checks, `npm run lint`, `npm run build`.
+- **Phase:** 3. **Current step:** 12, CSV import API.
+- **Exact next task:** user runs Step 12 and shares results.
+- **Prerequisites:** Step 11 committed.
+- **Files:** server/src/{middleware/{upload,rateLimit}.js,services/contactImport.service.js,controllers/contactImport.controller.js,routes/contact.routes.js,validators/contact.validator.js}, tests/contactImport.test.js
+- **Expected:** preview saves nothing; import adds good rows; importing again adds 0.
+- **Tests:** `npm test` (42), Postman with a test CSV against Atlas.
 
 ## Rest of Phase 3
-- Step 12: CSV import with validation and duplicate handling
-- Step 13: Do Not Contact (suppression) list
+- Step 13: CSV import screen
+- Step 14: Do Not Contact (suppression) list
 
 ## Later phases
 4. Campaigns: CRUD, resume selection, link contacts (Outreach), UI
