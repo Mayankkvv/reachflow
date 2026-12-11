@@ -1,9 +1,11 @@
 import { Route, Routes } from 'react-router'
+import ContactsTabs from './components/ContactsTabs.jsx'
 import Layout from './components/Layout.jsx'
 import { GuestRoute, ProtectedRoute } from './components/routeGuards.jsx'
 import ContactsPage from './pages/ContactsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import HomePage from './pages/HomePage.jsx'
+import ImportContactsPage from './pages/ImportContactsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -28,7 +30,11 @@ export default function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="resumes" element={<ResumesPage />} />
-          <Route path="contacts" element={<ContactsPage />} />
+          {/* Both contact pages share the tabs above them */}
+          <Route path="contacts" element={<ContactsTabs />}>
+            <Route index element={<ContactsPage />} />
+            <Route path="import" element={<ImportContactsPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -24,3 +24,15 @@ export async function updateContact(id, contact) {
 export async function deleteContact(id) {
   await apiClient.delete(`/contacts/${id}`)
 }
+
+// With dryRun true the server only checks the file and saves nothing
+export async function importContacts(file, dryRun) {
+  const form = new FormData()
+  form.append('file', file) // the server expects this field name
+
+  const response = await apiClient.post('/contacts/import', form, {
+    params: { dryRun },
+    timeout: 60000,
+  })
+  return response.data.data
+}
