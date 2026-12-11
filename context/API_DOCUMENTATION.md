@@ -66,6 +66,14 @@ Files: `routes/resume.routes.js`, `controllers/resume.controller.js`, `services/
 Body: fullName*, email*, company, jobTitle, relationshipType, linkedinUrl, notes, status.
 Files: `routes/contact.routes.js`, `controllers/contact.controller.js`, `services/contact.service.js`, `validators/contact.validator.js`
 
+### POST /api/contacts/import?dryRun=true|false
+- Auth: session cookie + client header. Limit: 30 per 15 minutes. Body: form-data, one CSV in `file` (UTF-8, max 1 MB, 500 rows)
+- Columns: name* and email*; company, job title, relationship, linkedin, notes
+- `dryRun` defaults to true (saves nothing)
+- 200 `data`: dryRun, totalRows, readyCount, importedCount, preview (first 10), duplicates, invalid, ignoredColumns
+- Errors: 400, 401, 403, 413, 429
+- Files: `services/contactImport.service.js`, `controllers/contactImport.controller.js`, `middleware/upload.js`
+
 ## Response format
 `{ success, message?, data? }`
 

@@ -1,13 +1,13 @@
 # Architecture
 
-## Current (verified through Step 11)
+## Current (verified through Step 12)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes and contacts pages. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
   - Layers: routes -> middleware (rate limit, validate) -> controllers -> services -> models.
   - `middleware/errorHandler.js` returns consistent errors; `utils/AppError.js` for expected ones.
 - Resume uploads go through Multer in memory into the `resumes` collection.
-- Contacts API with owner-scoped queries.
+- Contacts API with owner-scoped queries; CSV import uses upserts so existing contacts are never overwritten.
 - MongoDB Atlas with `users`, `resumes` and `contacts`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
 - Auth: login sets a signed JWT in an httpOnly cookie; `requireAuth` checks the signature, that the user exists and `tokenVersion`; `csrf.js` guards state-changing requests.
 - No queue or integrations.

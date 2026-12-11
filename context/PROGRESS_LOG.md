@@ -69,3 +69,10 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: client/src/{api/contacts.js,lib/contactOptions.js,components/{ContactForm,Layout}.jsx,pages/ContactsPage.jsx,App.jsx}
 - Tests: user reported the step done (detailed output not shared)
 - Commit: not recorded
+
+## 2026-12-11, Phase 3, Step 12: CSV import API
+- What: POST /api/contacts/import with preview (default) and import; row validation; duplicates never overwritten
+- Files: server/src/{middleware/{upload,rateLimit}.js,validators/contact.validator.js,services/contactImport.service.js,controllers/contactImport.controller.js,routes/contact.routes.js}, tests/contactImport.test.js
+- Issue met: all test suites failed because rateLimit.js had not been replaced (missing `importLimiter`); fixed by replacing the file
+- Tests: user reported all tests passed
+- Commit: not recorded

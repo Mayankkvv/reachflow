@@ -1,14 +1,13 @@
 # Next steps
 
-- **Phase:** 3. **Current step:** 12, CSV import API.
-- **Exact next task:** user runs Step 12 and shares results.
-- **Prerequisites:** Step 11 committed.
-- **Files:** server/src/{middleware/{upload,rateLimit}.js,services/contactImport.service.js,controllers/contactImport.controller.js,routes/contact.routes.js,validators/contact.validator.js}, tests/contactImport.test.js
-- **Expected:** preview saves nothing; import adds good rows; importing again adds 0.
-- **Tests:** `npm test` (42), Postman with a test CSV against Atlas.
+- **Phase:** 3. **Current step:** 13, CSV import screen.
+- **Exact next task:** user runs Step 13 and shares results.
+- **Prerequisites:** Step 12 committed.
+- **Files:** client/src/{api/contacts.js,components/ContactsTabs.jsx,pages/ImportContactsPage.jsx,App.jsx}
+- **Expected:** preview a CSV, import the good rows, see them under Contacts.
+- **Tests:** browser checks, `npm run lint`, `npm run build`.
 
 ## Rest of Phase 3
-- Step 13: CSV import screen
 - Step 14: Do Not Contact (suppression) list
 
 ## Later phases

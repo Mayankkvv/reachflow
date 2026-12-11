@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 3. **Last verified step:** 11 (contacts screen). **Current step:** 12 (CSV import API, issued).
-**Next after confirmation:** Step 13, CSV import screen.
+**Phase:** 3. **Last verified step:** 12 (CSV import API). **Current step:** 13 (CSV import screen, issued).
+**Next after confirmation:** Step 14, Do Not Contact list.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.
