@@ -39,6 +39,8 @@ export default function Layout() {
             {loggedIn && (
               <>
                 <NavLink to="/dashboard" className={navClass}>Dashboard</NavLink>
+                {/* NEW: link to the profile page */}
+                <NavLink to="/profile" className={navClass}>Profile</NavLink>
                 <button
                   type="button"
                   onClick={handleLogout}
