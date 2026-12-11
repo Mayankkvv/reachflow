@@ -9,7 +9,9 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "jest": {
-  "setupFiles": ["<rootDir>/tests/setup.js"]
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ]
   },
   "dependencies": {
     "argon2": "^0.45.2",
@@ -18,6 +20,7 @@
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.4",
+    "multer": "^2.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

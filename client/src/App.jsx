@@ -7,6 +7,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import ResumesPage from './pages/ResumesPage.jsx'
 import StatusPage from './pages/StatusPage.jsx'
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="resumes" element={<ResumesPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

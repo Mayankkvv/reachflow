@@ -16,3 +16,5 @@ export const registerLimiter = createLimiter();
 
 // Only failed logins count towards the limit
 export const loginLimiter = createLimiter({ skipSuccessfulRequests: true });
+
+export const uploadLimiter = createLimiter({ limit: 20 });
