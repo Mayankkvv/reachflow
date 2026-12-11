@@ -6,7 +6,7 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 |---|---|---|---|---|---|
 | D-001 | Structure | microservices / monolith | Modular monolith, separate worker process; simple to run and learn | Shared codebase | Accepted |
 | D-002 | Module system | CommonJS / ESM | ESM, same syntax as React | Jest needs an experimental flag (KI-004) | Accepted |
-| D-003 | App login token | localStorage / httpOnly cookie | Cookie, same origin via proxy and rewrite; scripts cannot read it | Needs CSRF protection | Proposed |
+| D-003 | App login token | localStorage / httpOnly cookie | Cookie, same origin via proxy and rewrite; scripts cannot read it | Needs CSRF protection | Accepted (user, 2026-12-10) |
 | D-004 | Resume storage | local disk / cloud storage / MongoDB | Resume collection in MongoDB; Render disk is ephemeral | Size cap needed | Proposed |
 | D-005 | Gmail read scope | gmail.readonly / gmail.metadata | metadata: headers only, enough to detect replies | No reply bodies; no `q` search; still a restricted scope | Proposed |
 | D-006 | Duplicate sends | rely on queue retries / send state machine | State machine in MongoDB; unknown results are never auto-retried | Some sends need user review | Proposed |
@@ -15,3 +15,7 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 | D-009 | Delete vs Do Not Contact | delete all / keep hash | Keep a keyed hash of suppressed emails after contact deletion | Disclose to users | Proposed |
 | D-010 | Safety timing | as in roadmap / earlier | Suppression list in Phase 3; send state machine in Phase 6 | Phases slightly larger | Proposed |
 | D-011 | Reply detection | polling / push | Polling first; simpler to debug | Delay between checks | Accepted |
+| D-012 | Password storage | bcrypt / scrypt / Argon2id | Argon2id, 15-128 characters, no symbol rules (OWASP, no MFA) | Native package with prebuilt binary | Accepted |
+| D-013 | Tests and database | real test DB / stubbed model calls | Stub model calls; fast, no setup | Indexes checked manually; add real-DB tests later | Accepted |
+| D-014 | Forged requests | CSRF token / custom header + Fetch Metadata | Header checks plus SameSite=Lax; no token state | Every client must send the header | Accepted |
+| D-015 | Revoking sessions | stateless JWT / token version | tokenVersion on User, 1-day tokens | One DB read per request; logout ends all devices | Accepted |

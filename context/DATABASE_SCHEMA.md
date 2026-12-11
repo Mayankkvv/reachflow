@@ -1,6 +1,20 @@
 # Database schema
 
-Atlas database `reachflow` is connected. No Mongoose models exist yet. Everything below is PLANNED. Fields, types, defaults and validation are recorded when each model is built.
+Atlas database `reachflow` is connected. ## Implemented
+
+### users (`server/src/models/User.js`)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| name | String | yes | trimmed, 2–80 |
+| email | String | yes | trimmed, lowercase, max 254, **unique index** |
+| passwordHash | String | yes | Argon2id; `select: false` |
+| tokenVersion | Number | no | default 0; raised on logout |
+| createdAt, updatedAt | Date | auto | timestamps |
+
+No references yet. Master profile fields will be added later.
+
+## Planned
+The table below includes later additions to User.
 
 | Collection | Holds | References | Planned unique index |
 |---|---|---|---|

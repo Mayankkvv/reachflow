@@ -14,6 +14,28 @@
 - 503: same shape with `success: false`, `status: "degraded"`, `database: "disconnected"` (not yet confirmed by user)
 - Files: `server/src/routes/health.routes.js`, `server/src/controllers/health.controller.js`
 
+### POST /api/auth/register
+- Purpose: create an account. Auth: none. Limit: 10 per 15 minutes per IP.
+- Body: `{ name (2-80), email, password (15-128) }`; unknown fields rejected
+- 201: `{ "success": true, "message": "Account created", "data": { "user": { id, name, email, createdAt } } }`
+- Errors: 400 validation (`errors: [{ field, message }]`) or malformed JSON, 409 duplicate email, 429 rate limit
+- Files: `routes/auth.routes.js`, `controllers/auth.controller.js`, `services/auth.service.js`
+
+### Rule for POST, PUT, PATCH, DELETE under /api
+Send header `X-ReachFlow-Client`; requests marked cross-site or same-site are rejected. Otherwise 403. (`middleware/csrf.js`)
+
+### POST /api/auth/login
+- Auth: none. Limit: 10 failed attempts per 15 minutes. Body: `{ email, password }`
+- 200: sets cookie `rf_session` (1 day); `data.user`. Errors: 400, 401, 403, 429
+
+### GET /api/auth/me
+- Auth: session cookie. 200: `data.user`. Errors: 401
+
+### POST /api/auth/logout
+- Auth: session cookie. 200; ends all sessions for the user. Errors: 401, 403
+
+Files for these: `routes/auth.routes.js`, `controllers/auth.controller.js`, `services/auth.service.js`, `middleware/requireAuth.js`, `utils/session.js`
+
 ## Response format
 `{ success, message?, data? }`
 

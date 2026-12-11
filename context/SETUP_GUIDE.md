@@ -20,9 +20,16 @@ cd server; npm run dev    # http://localhost:5000
 cd client; npm run dev    # http://localhost:5173
 ```
 
+## Tests
+```powershell
+cd server; npm test
+```
+npm may report blocked install scripts for argon2 and @parcel/watcher; both work without them.
+
 ## Environment variables
 Names live in `server/.env.example`. Real values only in `server/.env` (never committed).
-Current: NODE_ENV, PORT, MONGODB_URI.
+Current: NODE_ENV, PORT, MONGODB_URI, JWT_SECRET.
+Generate JWT_SECRET: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
 
 ## MongoDB Atlas
 1. Free cluster. 2. Database user with `readWrite` on `reachflow` only. 3. Add your current IP under Network Access.

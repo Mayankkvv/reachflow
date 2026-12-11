@@ -1,12 +1,14 @@
 # Architecture
 
-## Current (verified through Step 2)
-- `client/`: Vite + React starter, port 5173. Not yet connected to the API (Step 3).
+## Current (backend verified through Step 5; Step 3 UI unconfirmed)
+- `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
-  - `config/env.js` validates variables; `config/db.js` owns the connection.
-  - `app.js` -> `routes/health.routes.js` -> `controllers/health.controller.js` (database ping, 3s limit).
-- MongoDB Atlas connected. No models, queue or integrations.
+  - Layers: routes -> middleware (rate limit, validate) -> controllers -> services -> models.
+  - `middleware/errorHandler.js` returns consistent errors; `utils/AppError.js` for expected ones.
+- MongoDB Atlas with `users`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
+- Auth: login sets a signed JWT in an httpOnly cookie; `requireAuth` checks the signature, that the user exists and `tokenVersion`; `csrf.js` guards state-changing requests.
+- No queue or integrations.
 
 ## Planned (NOT implemented)
 Modular monolith: one backend codebase, two processes (API and worker).

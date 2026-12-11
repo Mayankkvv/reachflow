@@ -1,14 +1,16 @@
 # Next steps
 
-- **Phase:** 1. **Current step:** 3, connect React to the API.
-- **Exact next task:** user runs Step 3 and shares results.
-- **Prerequisites:** Steps 1–2 working; Node 22.22+.
-- **Files:** client/vite.config.js, client/index.html, client/src/{main.jsx,App.jsx,index.css,api/,components/,pages/}
-- **Expected:** http://localhost:5173/status shows "All systems working".
-- **Tests:** status page with backend on and off, unknown URL, `npm run lint`, `npm run build`.
+- **Phase:** 2. **Current step:** 6, register and login screens.
+- **Exact next task:** user runs Step 6 and shares results.
+- **Prerequisites:** Step 5 committed; server and client run.
+- **Files:** client/src/{main.jsx,App.jsx,api/,context/,hooks/,components/,pages/}
+- **Expected:** sign up, stay logged in after reload, log out; /dashboard needs login.
+- **Tests:** browser checks, `npm run lint`, `npm run build`.
 
-## Rest of Phase 1
-Nothing after Step 3.
+## Rest of Phase 2
+- Step 7: master profile API
+- Step 8: master profile UI
+- Step 9: resume upload
 
 ## Later phases
 2. Auth and profile: register, login, auth middleware, auth UI, profile API and UI, resume upload

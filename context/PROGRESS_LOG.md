@@ -14,3 +14,21 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported the health check works
 - Limitations: 503 path (database offline) not reported by user; no automated tests yet
 - Commit: not recorded
+
+## 2026-12-10, Phase 1, Step 3: React connected to API
+- What: Tailwind, React Router, Axios, Vite proxy, status page
+- Files: client/vite.config.js, client/src/{main.jsx,App.jsx,index.css,api/,components/,pages/}
+- Result: user moved on without reporting the tests. NOT yet counted as verified
+- Commit: not recorded
+
+## 2026-12-10, Phase 2, Step 4: user registration
+- What: User model, POST /api/auth/register, Zod validation, Argon2id, rate limit, error handler
+- Files: server/src/{models,validators,middleware,services,utils}/, auth controller and routes, app.js, tests/auth.register.test.js
+- Tests: `npm test` 7/7 passed on user's machine; user reported all Postman checks passed
+- Commit: not recorded
+
+## 2026-12-10, Phase 2, Step 5: login sessions
+- What: JWT in httpOnly cookie, login, me, logout with token version, CSRF check, JWT_SECRET validation
+- Files: server/src/{config/env.js,models/User.js,utils/session.js,middleware/}, auth validator/service/controller/routes, app.js, tests/
+- Tests: user reported all results passed (13 automated tests and Postman checks)
+- Commit: not recorded
