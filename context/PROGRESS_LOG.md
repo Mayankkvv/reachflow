@@ -32,3 +32,10 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: server/src/{config/env.js,models/User.js,utils/session.js,middleware/}, auth validator/service/controller/routes, app.js, tests/
 - Tests: user reported all results passed (13 automated tests and Postman checks)
 - Commit: not recorded
+
+## 2026-12-11, Phase 2, Step 6: register and login screens (also confirms Step 3)
+- What: AuthProvider, route guards, login and register forms, dashboard placeholder, logout
+- Files: client/src/{main.jsx,App.jsx,api/,context/,hooks/,components/,pages/}
+- Tests: user reported everything passed (browser checks including /status)
+- Issue met: server could not reach Atlas until the network access / connection was sorted out
+- Commit: not recorded

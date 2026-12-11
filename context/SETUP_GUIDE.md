@@ -38,3 +38,6 @@ If you see `querySrv ECONNREFUSED`, use the non-SRV `mongodb://` string.
 
 ## Services not configured yet
 Groq (Phase 5), Google OAuth (Phase 6), Redis and worker (Phase 7), Telegram (Phase 10).
+
+## Troubleshooting
+- "Could not connect to any servers in your MongoDB Atlas cluster": your IP may have changed (add it under Network Access), or the network blocks the database port (try another network).

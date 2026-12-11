@@ -3,14 +3,13 @@
 Legend: Implemented / Verified / Partial / Not implemented / Blocked
 
 - **Phase:** 2, Authentication and Profile
-- **Completed and verified:** Steps 1, 2, 4, 5
-- **Implemented, not explicitly confirmed:** Step 3 (status page UI)
-- **Under development:** Step 6 (register and login screens). Instructions issued, awaiting results.
-- **Not started:** profile, resumes, Phases 3–11
+- **Completed and verified:** Steps 1–6
+- **Under development:** Step 7 (master profile API). Instructions issued, awaiting results.
+- **Not started:** profile UI, resumes, Phases 3–11
 
 | Area | Status |
 |---|---|
-| Frontend | Step 3 UI confirmation pending; Step 6 auth screens not yet verified |
+| Frontend | Verified: status page, register, login, logout, protected dashboard |
 | Backend | Verified: health, register, login, me, logout, CSRF check |
 | API integrations (Groq, Gmail, Telegram) | Not implemented |
 | Database | Verified: Atlas connected; `users` collection with unique email |

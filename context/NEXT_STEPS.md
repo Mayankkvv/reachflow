@@ -1,14 +1,13 @@
 # Next steps
 
-- **Phase:** 2. **Current step:** 6, register and login screens.
-- **Exact next task:** user runs Step 6 and shares results.
-- **Prerequisites:** Step 5 committed; server and client run.
-- **Files:** client/src/{main.jsx,App.jsx,api/,context/,hooks/,components/,pages/}
-- **Expected:** sign up, stay logged in after reload, log out; /dashboard needs login.
-- **Tests:** browser checks, `npm run lint`, `npm run build`.
+- **Phase:** 2. **Current step:** 7, master profile API.
+- **Exact next task:** user runs Step 7 and shares results.
+- **Prerequisites:** Step 6 committed.
+- **Files:** server/src/{models/profile.schema.js,models/User.js,validators/,services/,controllers/,routes/profile.routes.js,app.js}, tests/profile.test.js
+- **Expected:** logged-in user can save and read their profile.
+- **Tests:** `npm test`; Postman GET/PUT /api/profile, bad link, logged out.
 
 ## Rest of Phase 2
-- Step 7: master profile API
 - Step 8: master profile UI
 - Step 9: resume upload
 
