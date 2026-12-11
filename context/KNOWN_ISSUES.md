@@ -12,3 +12,5 @@ No code bugs recorded. These are design risks.
 | KI-006 | Common or breached passwords are not blocked | Auth | Add a blocklist before deployment | Open |
 | KI-007 | Rate limit is kept in memory; behind a host proxy Express needs `trust proxy` | Auth | Configure at deployment | Open |
 | KI-008 | Registration reveals whether an email exists (409) | Auth | Accepted for now, rate limited | Open |
+| KI-009 | Resume check only reads the `%PDF-` header; no malware scan | Resumes | Files are only returned to their owner as downloads; revisit before public release | Open |
+| KI-010 | Two uploads at the same instant could exceed the 5-resume limit | Resumes | Accepted for now | Open |

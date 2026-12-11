@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 2. **Last verified step:** 7 (profile API). **Current step:** 8 (profile UI, issued).
-**Next after confirmation:** Step 9, resume upload (agree D-004 storage first).
+**Phase:** 3. **Last verified step:** 9 (resume upload). **Current step:** 10 (contacts API, issued).
+**Next after confirmation:** Step 11, contacts screen.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.
@@ -15,7 +15,7 @@
 - Complete files, Windows PowerShell, npm, no TypeScript, WSL or Docker.
 - Check official docs for changing APIs. Never ask for secrets.
 
-**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login accepted; D-004 to D-010 still proposals).
+**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-010 and D-017 still proposals).
 **Blockers:** none. **Risks:** KNOWN_ISSUES.md.
 
 **Commands:** `npm run dev` in `server/` and in `client/`; `npm test` in `server/`.

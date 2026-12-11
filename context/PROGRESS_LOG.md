@@ -45,3 +45,15 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: server/src/{models/profile.schema.js,models/User.js,validators/profile.validator.js,services/profile.service.js,controllers/profile.controller.js,routes/profile.routes.js,app.js}, tests/profile.test.js
 - Tests: user reported all tests passed
 - Commit: not recorded
+
+## 2026-12-11, Phase 2, Step 8: master profile screen
+- What: profile form with projects, experience and links
+- Files: client/src/{api/profile.js,lib/profileForm.js,components/{FormField,FormSection,ListSection,Layout}.jsx,pages/ProfilePage.jsx,App.jsx}
+- Tests: user reported it worked
+- Commit: not recorded
+
+## 2026-12-11, Phase 2, Step 9: resume upload and storage (Phase 2 complete)
+- What: Resume model, upload/list/download/delete API (PDF only, 2 MB, 5 per user), Resumes page
+- Files: server/src/{models/Resume.js,middleware/{upload,rateLimit}.js,services/resume.service.js,controllers/resume.controller.js,routes/resume.routes.js,app.js}, tests/resume.test.js, client/src/{api/resumes.js,pages/ResumesPage.jsx,components/Layout.jsx,App.jsx}
+- Tests: user reported it worked
+- Commit: not recorded

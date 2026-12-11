@@ -44,8 +44,18 @@ Files for these: `routes/auth.routes.js`, `controllers/auth.controller.js`, `ser
 - 200: saved `data.profile`. Errors: 400, 401, 403
 - Files: `routes/profile.routes.js`, `controllers/profile.controller.js`, `services/profile.service.js`, `validators/profile.validator.js`
 
+### Resumes (session cookie required; POST and DELETE also need the client header)
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/resumes | 200 `data.resumes` [{ id, fileName, size, uploadedAt }] | 401 |
+| POST /api/resumes (form-data, one file in `resume`) | 201 `data.resume` | 400 not a PDF or bad form, 401, 403, 409 duplicate or 5 stored, 413 over 2 MB, 429 (20 per 15 min) |
+| GET /api/resumes/:id/file | 200 PDF download | 401, 404 |
+| DELETE /api/resumes/:id | 200 | 401, 403, 404 |
+
+Files: `routes/resume.routes.js`, `controllers/resume.controller.js`, `services/resume.service.js`, `middleware/upload.js`
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-/api/resumes, /api/contacts, /api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics
+/api/contacts (Step 10, not yet verified), /api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics

@@ -15,7 +15,17 @@ Atlas database `reachflow` is connected. ## Implemented
 
 `profile` (`models/profile.schema.js`, no `_id`s): fullName (required, 80), college, degree (120), graduationYear (1950–2100 or null), introduction (1000), skills [String 40] (max 50, de-duplicated), projects [name*, description, achievements (max 6 of 200), url] (max 10), experience [title*, organization*, type enum, startDate/endDate "YYYY-MM", description] (max 10), links {github, linkedin, portfolio}.
 
-No references yet.
+### resumes (`server/src/models/Resume.js`)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| user | ObjectId -> users | yes | owner |
+| fileName | String | yes | cleaned, ends in .pdf, max 104 |
+| size | Number | yes | bytes, upload limit 2 MB |
+| sha256 | String | yes | content fingerprint |
+| data | Buffer | yes | the PDF; `select: false` |
+| createdAt, updatedAt | Date | auto | timestamps |
+
+Unique index: user + sha256.
 
 ## Planned
 The table below includes later additions to User.
@@ -23,7 +33,6 @@ The table below includes later additions to User.
 | Collection | Holds | References | Planned unique index |
 |---|---|---|---|
 | User | account, password hash, master profile, encrypted integrations | | email |
-| Resume | PDF bytes + metadata | User | |
 | Contact | details, relationship type, notes | User | userId + email |
 | Campaign | job details, JD, status | User, Resume | |
 | Outreach | one contact in one campaign; stage, timeline | User, Contact, Campaign | userId + campaignId + contactId |

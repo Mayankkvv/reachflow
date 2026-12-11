@@ -1,4 +1,4 @@
-# Decisions (all dated 2026-12-10)
+# Decisions (dated 2026-12-10 unless noted)
 
 Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreement.
 
@@ -7,7 +7,7 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 | D-001 | Structure | microservices / monolith | Modular monolith, separate worker process; simple to run and learn | Shared codebase | Accepted |
 | D-002 | Module system | CommonJS / ESM | ESM, same syntax as React | Jest needs an experimental flag (KI-004) | Accepted |
 | D-003 | App login token | localStorage / httpOnly cookie | Cookie, same origin via proxy and rewrite; scripts cannot read it | Needs CSRF protection | Accepted (user, 2026-12-10) |
-| D-004 | Resume storage | local disk / cloud storage / MongoDB | Resume collection in MongoDB; Render disk is ephemeral | Size cap needed | Proposed |
+| D-004 | Resume storage | local disk / cloud storage / MongoDB | Resume collection in MongoDB; Render disk is ephemeral | 2 MB per file, 5 per user | Accepted (2026-12-11, built and verified) |
 | D-005 | Gmail read scope | gmail.readonly / gmail.metadata | metadata: headers only, enough to detect replies | No reply bodies; no `q` search; still a restricted scope | Proposed |
 | D-006 | Duplicate sends | rely on queue retries / send state machine | State machine in MongoDB; unknown results are never auto-retried | Some sends need user review | Proposed |
 | D-007 | Approval | boolean flag / content hash | Hash of recipient, subject, body, resume; edits invalidate | Worker re-checks | Proposed |
@@ -20,3 +20,4 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 | D-014 | Forged requests | CSRF token / custom header + Fetch Metadata | Header checks plus SameSite=Lax; no token state | Every client must send the header | Accepted |
 | D-015 | Revoking sessions | stateless JWT / token version | tokenVersion on User, 1-day tokens | One DB read per request; logout ends all devices | Accepted |
 | D-016 | Where the master profile lives | own collection / inside User | Embedded in User, replaced as a whole by PUT; one owner, bounded size | Excluded from queries unless selected | Accepted |
+| D-017 | Contact status (not defined in the spec) | pipeline stages / active or archived | `active` or `archived`; pipeline stages belong to Outreach, opt-outs to the suppression list (2026-12-11) | Contact stays simple | Proposed |

@@ -1,18 +1,18 @@
 # Next steps
 
-- **Phase:** 2. **Current step:** 8, master profile UI.
-- **Exact next task:** user runs Step 8 and shares results.
-- **Prerequisites:** Step 7 committed.
-- **Files:** client/src/{api/profile.js,lib/profileForm.js,components/{FormField,FormSection,ListSection,Layout}.jsx,pages/ProfilePage.jsx,App.jsx}
-- **Expected:** profile can be edited, saved and is still there after reload.
-- **Tests:** browser checks, `npm run lint`, `npm run build`.
+- **Phase:** 3. **Current step:** 10, contacts API.
+- **Exact next task:** user runs Step 10 and shares results.
+- **Prerequisites:** Steps 8 and 9 committed.
+- **Files:** server/src/{models/Contact.js,validators/{common.js,contact.validator.js,profile.validator.js},middleware/validate.js,services/contact.service.js,controllers/contact.controller.js,routes/contact.routes.js,app.js}, server/tests/contact.test.js
+- **Expected:** contacts can be added, listed, searched, edited and deleted; same email twice gives 409.
+- **Tests:** `npm test` (35), Postman checks against Atlas.
 
-## Rest of Phase 2
-- Step 9: resume upload
+## Rest of Phase 3
+- Step 11: contacts screen
+- Step 12: CSV import with validation and duplicate handling
+- Step 13: Do Not Contact (suppression) list
 
 ## Later phases
-2. Auth and profile: register, login, auth middleware, auth UI, profile API and UI, resume upload
-3. Contacts: model + CRUD, search/pagination, UI, CSV import with validation and dedupe, suppression list
 4. Campaigns: CRUD, resume selection, link contacts (Outreach), UI
 5. AI drafts: Groq setup (verify current models), prompts, JSON validation, fact checks, review and approval UI
 6. Gmail: OAuth, token encryption, send approved mail with resume, send state machine, history
