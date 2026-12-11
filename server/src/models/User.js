@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { profileSchema } from './profile.schema.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -15,6 +16,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true, select: false },
     // Increased on logout, which makes older login tokens invalid
     tokenVersion: { type: Number, default: 0 },
+    // Only loaded when asked for, so login checks stay small
+    profile: { type: profileSchema, select: false },
   },
   { timestamps: true } // adds createdAt and updatedAt
 );
