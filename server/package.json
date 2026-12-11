@@ -16,6 +16,7 @@
   "dependencies": {
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
+    "csv-parse": "^7.0.3",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",

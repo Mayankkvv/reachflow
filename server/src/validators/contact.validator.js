@@ -29,3 +29,11 @@ export const contactQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
+
+// "dryRun" defaults to true: nothing is saved unless the caller asks for it
+export const importQuerySchema = z.strictObject({
+  dryRun: z
+    .enum(['true', 'false'], 'dryRun must be true or false')
+    .default('true')
+    .transform((value) => value === 'true'),
+});

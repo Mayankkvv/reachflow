@@ -18,3 +18,5 @@ export const registerLimiter = createLimiter();
 export const loginLimiter = createLimiter({ skipSuccessfulRequests: true });
 
 export const uploadLimiter = createLimiter({ limit: 20 });
+
+export const importLimiter = createLimiter({ limit: 30 });
