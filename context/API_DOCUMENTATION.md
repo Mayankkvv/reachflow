@@ -74,6 +74,16 @@ Files: `routes/contact.routes.js`, `controllers/contact.controller.js`, `service
 - Errors: 400, 401, 403, 413, 429
 - Files: `services/contactImport.service.js`, `controllers/contactImport.controller.js`, `middleware/upload.js`
 
+### Do Not Contact (session cookie and client header required)
+| Endpoint | Success | Errors |
+|---|---|---|
+| POST /api/contacts/:id/do-not-contact (body optional: `reason` manual or opted-out) | 200 `data.contact` with `doNotContact: true` | 400, 401, 403, 404 |
+| DELETE /api/contacts/:id/do-not-contact | 200 `data.contact` with `doNotContact: false` | 401, 403, 404 |
+| DELETE /api/suppressions (JSON body `{ "email": "..." }`, for people whose contact was deleted) | 200 | 400, 401, 403, 404 |
+
+Also: every contact now has `doNotContact`; adding or editing a contact to a blocked email returns 409; CSV import reports `blocked` rows and never imports them.
+Files: `services/suppression.service.js`, `controllers/suppression.controller.js`, `routes/suppression.routes.js`
+
 ## Response format
 `{ success, message?, data? }`
 

@@ -12,8 +12,8 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 | D-006 | Duplicate sends | rely on queue retries / send state machine | State machine in MongoDB; unknown results are never auto-retried | Some sends need user review | Proposed |
 | D-007 | Approval | boolean flag / content hash | Hash of recipient, subject, body, resume; edits invalidate | Worker re-checks | Proposed |
 | D-008 | FollowUp approval | own state / Draft only | Approval lives only on Draft | One source of truth | Proposed |
-| D-009 | Delete vs Do Not Contact | delete all / keep hash | Keep a keyed hash of suppressed emails after contact deletion | Disclose to users | Proposed |
-| D-010 | Safety timing | as in roadmap / earlier | Suppression list in Phase 3; send state machine in Phase 6 | Phases slightly larger | Proposed |
+| D-009 | Delete vs Do Not Contact | delete all / keep hash | Keep a keyed hash (HMAC-SHA256 with SUPPRESSION_KEY) of suppressed emails after contact deletion; the delete prompt tells the user | Losing the key loses the list | Accepted (2026-12-12, built in Step 14) |
+| D-010 | Safety timing | as in roadmap / earlier | Suppression list in Phase 3; send state machine in Phase 6 | Phases slightly larger | Accepted (2026-12-12, Step 14 follows it) |
 | D-011 | Reply detection | polling / push | Polling first; simpler to debug | Delay between checks | Accepted |
 | D-012 | Password storage | bcrypt / scrypt / Argon2id | Argon2id, 15-128 characters, no symbol rules (OWASP, no MFA) | Native package with prebuilt binary | Accepted |
 | D-013 | Tests and database | real test DB / stubbed model calls | Stub model calls; fast, no setup | Indexes checked manually; add real-DB tests later | Accepted |
@@ -21,3 +21,5 @@ Status "Accepted" = agreed plan. Items marked "Proposed" await the user's agreem
 | D-015 | Revoking sessions | stateless JWT / token version | tokenVersion on User, 1-day tokens | One DB read per request; logout ends all devices | Accepted |
 | D-016 | Where the master profile lives | own collection / inside User | Embedded in User, replaced as a whole by PUT; one owner, bounded size | Excluded from queries unless selected | Accepted |
 | D-017 | Contact status (not defined in the spec) | pipeline stages / active or archived | `active` or `archived`; pipeline stages belong to Outreach, opt-outs to the suppression list (2026-12-11) | Contact stays simple | Proposed |
+| D-018 | Where the suppression key comes from | derive from JWT_SECRET / separate env var | Separate `SUPPRESSION_KEY`, must differ from JWT_SECRET (2026-12-12) | One more secret to keep | Proposed |
+| D-019 | Un-blocking | never allow / owner can undo | The owner may allow a contact again (confirm prompt) or remove an email by API; the block itself is not time-limited (2026-12-12) | A user could undo an opt-out by mistake | Proposed |

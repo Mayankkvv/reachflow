@@ -43,6 +43,16 @@ Unique index: user + sha256.
 Unique index: user + email. Index: user + createdAt.
 Later collections that point to a contact must be deleted along with it.
 
+### suppressions (`server/src/models/Suppression.js`)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| user | ObjectId -> users | yes | owner |
+| emailHash | String | yes | HMAC-SHA256 of the lowercase email with SUPPRESSION_KEY. The email itself is not stored |
+| reason | String | no | manual (default), opted-out |
+| createdAt | Date | auto | |
+
+Unique index: user + emailHash. Kept when the contact is deleted.
+
 ## Planned
 The table below includes later additions to User.
 
@@ -55,7 +65,6 @@ The table below includes later additions to User.
 | Message | one send attempt: state, Gmail ids | Outreach, Draft | draftId |
 | FollowUp | sequence, dueAt, status | Outreach, Draft | outreachId + sequence |
 | EmailEvent | replies, bounces | Outreach, Message | userId + gmailMessageId |
-| SuppressionList | keyed hash of the email | User | userId + emailHash |
 
 ```mermaid
 erDiagram

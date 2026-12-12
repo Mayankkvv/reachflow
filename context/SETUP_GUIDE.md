@@ -28,8 +28,9 @@ npm may report blocked install scripts for argon2 and @parcel/watcher; both work
 
 ## Environment variables
 Names live in `server/.env.example`. Real values only in `server/.env` (never committed).
-Current: NODE_ENV, PORT, MONGODB_URI, JWT_SECRET.
-Generate JWT_SECRET: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+Current: NODE_ENV, PORT, MONGODB_URI, JWT_SECRET, SUPPRESSION_KEY (from Step 14; must differ from JWT_SECRET).
+Generate JWT_SECRET and SUPPRESSION_KEY (run twice, one value each): `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+SUPPRESSION_KEY must be kept safe and never changed: it is what recognises everyone on the Do Not Contact list. Back it up somewhere private (not in the repo).
 
 ## MongoDB Atlas
 1. Free cluster. 2. Database user with `readWrite` on `reachflow` only. 3. Add your current IP under Network Access.

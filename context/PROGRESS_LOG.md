@@ -76,3 +76,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Issue met: all test suites failed because rateLimit.js had not been replaced (missing `importLimiter`); fixed by replacing the file
 - Tests: user reported all tests passed
 - Commit: not recorded
+
+## 2026-12-12, Phase 3, Step 13: CSV import screen
+- What: Import CSV tab with preview, confirm, template download
+- Files: client/src/{api/contacts.js,components/ContactsTabs.jsx,pages/ImportContactsPage.jsx,App.jsx}
+- Tests: user reported all passed and committed it
+- Commit: not recorded

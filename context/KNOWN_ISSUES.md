@@ -14,3 +14,7 @@ No code bugs recorded. These are design risks.
 | KI-008 | Registration reveals whether an email exists (409) | Auth | Accepted for now, rate limited | Open |
 | KI-009 | Resume check only reads the `%PDF-` header; no malware scan | Resumes | Files are only returned to their owner as downloads; revisit before public release | Open |
 | KI-010 | Two uploads at the same instant could exceed the 5-resume limit | Resumes | Accepted for now | Open |
+| KI-011 | Do Not Contact matches the exact email only: `a+x@gmail.com` or dotted Gmail variants are different people to the list | Suppression | Accepted for now | Open |
+| KI-012 | If SUPPRESSION_KEY is lost or changed, every Do Not Contact entry stops matching | Suppression | Keep the key in a safe place; never rotate it casually | Open |
+| KI-013 | A deleted person can only be removed from the list through the API (`DELETE /api/suppressions`), not a screen | Suppression | Accepted for now | Open |
+| KI-014 | An email added to the list between an import preview and the send could race in theory | Import and send | Phase 6 re-checks the list before every send | Open |
