@@ -96,8 +96,18 @@ Files: `services/suppression.service.js`, `controllers/suppression.controller.js
 Body fields: name*, company*, roleTitle*, jobUrl, location, jobDescription, notes, resumeId (one of the user's resumes, or empty), status (active, paused, completed). A resumeId that is not the user's returns 400 on `resumeId`. `DELETE /api/resumes/:id` returns 409 while a campaign uses the resume.
 Files: `routes/campaign.routes.js`, `controllers/campaign.controller.js`, `services/campaign.service.js`, `validators/campaign.validator.js`
 
+### Outreach (verified in Step 17; session cookie required; POST and DELETE also need the client header)
+| Endpoint | Success | Errors |
+|---|---|---|
+| POST /api/campaigns/:id/outreach, body `{ "contactIds": [up to 100 IDs] }` | 200 `data`: `added`, `alreadyLinked`, `skipped` (each `{ contactId, reason }` with reason `not-found`, `archived` or `do-not-contact`) | 400, 401, 403, 404, 409 (campaign completed) |
+| GET /api/campaigns/:id/outreach?page&limit | 200 `data.outreach` (each `{ id, stage, createdAt, contact: { id, fullName, email, company, jobTitle, relationshipType, status, doNotContact } }`) and `data.pagination` | 400, 401, 404 |
+| DELETE /api/campaigns/:id/outreach/:outreachId | 200 | 401, 403, 404, 409 (stage is no longer `new`) |
+
+Also: `DELETE /api/contacts/:id` and `DELETE /api/campaigns/:id` delete the matching outreach records. Campaigns also have `jobId`.
+Files: `services/outreach.service.js`, `controllers/outreach.controller.js`, `validators/outreach.validator.js`
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-/api/campaigns/:id/outreach (Step 17, issued, not yet verified), /api/drafts, /api/gmail, /api/followups, /api/analytics
+/api/drafts, /api/gmail, /api/followups, /api/analytics

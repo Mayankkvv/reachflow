@@ -53,12 +53,13 @@ Later collections that point to a contact must be deleted along with it.
 
 Unique index: user + emailHash. Kept when the contact is deleted.
 
-### campaigns (`server/src/models/Campaign.js`, verified in Step 16)
+### campaigns (`server/src/models/Campaign.js`, verified in Steps 16 and 17)
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | user | ObjectId -> users | yes | owner |
 | name | String | yes | max 100 |
 | company, roleTitle | String | yes | max 120 |
+| jobId | String | no | the company's own job reference, max 60 (added in Step 17) |
 | jobUrl | String | no | http(s), max 200 |
 | location | String | no | max 120 |
 | jobDescription | String | no | max 10000; untrusted text for the AI |
@@ -67,7 +68,18 @@ Unique index: user + emailHash. Kept when the contact is deleted.
 | status | String | no | active (default), paused, completed |
 | createdAt, updatedAt | Date | auto | timestamps |
 
-Indexes: user + createdAt; user + resume. Step 17 (issued, not yet verified) adds a `jobId` field (max 60) and the `outreach` collection.
+Indexes: user + createdAt; user + resume.
+
+### outreach (`server/src/models/Outreach.js`, verified in Step 17)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| user | ObjectId -> users | yes | owner |
+| campaign | ObjectId -> campaigns | yes | |
+| contact | ObjectId -> contacts | yes | |
+| stage | String | no | new (default), drafted, approved, scheduled, sent, replied, referral-received, declined, no-response, do-not-contact. Only `new` is used so far |
+| createdAt, updatedAt | Date | auto | timestamps |
+
+Unique index: user + campaign + contact. Index: user + contact. Deleted together with the contact or the campaign. Later collections (drafts, messages, follow-ups) must be deleted with it.
 
 ## Planned
 The table below includes later additions to User.
@@ -75,8 +87,6 @@ The table below includes later additions to User.
 | Collection | Holds | References | Planned unique index |
 |---|---|---|---|
 | User | account, password hash, master profile, encrypted integrations | | email |
-| Campaign | job details, JD, status | User, Resume | |
-| Outreach | one contact in one campaign; stage, timeline | User, Contact, Campaign | userId + campaignId + contactId |
 | Draft | subject, body, version, status, approval hash, prompt version | Outreach | |
 | Message | one send attempt: state, Gmail ids | Outreach, Draft | draftId |
 | FollowUp | sequence, dueAt, status | Outreach, Draft | outreachId + sequence |

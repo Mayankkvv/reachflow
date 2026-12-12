@@ -1,6 +1,6 @@
 # Architecture
 
-## Current (verified through Step 16)
+## Current (verified through Step 17)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes and contacts pages (with CSV import and Do Not Contact controls). `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
@@ -9,8 +9,9 @@
 - Resume uploads go through Multer in memory into the `resumes` collection.
 - Contacts API with owner-scoped queries; CSV import uses upserts so existing contacts are never overwritten.
 - Campaigns API (Step 16, verified): owner-scoped; a campaign may use only the user's own resume, and a resume used by a campaign cannot be deleted.
+- Outreach (Step 17, verified): one record per contact and campaign; linking skips archived, Do Not Contact and unknown contacts and reports why; deleting a contact or campaign deletes its outreach records.
 - Do Not Contact: keyed email fingerprints in `suppressions` (Step 14, verified); checked when adding, editing and importing contacts. Phase 6 must check it before every send.
-- MongoDB Atlas with `users`, `resumes`, `contacts`, `suppressions` and `campaigns`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
+- MongoDB Atlas with `users`, `resumes`, `contacts`, `suppressions`, `campaigns` and `outreach`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
 - Auth: login sets a signed JWT in an httpOnly cookie; `requireAuth` checks the signature, that the user exists and `tokenVersion`; `csrf.js` guards state-changing requests.
 - No queue or integrations.
 

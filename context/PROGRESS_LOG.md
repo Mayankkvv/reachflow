@@ -101,3 +101,10 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Issue met: one resume test timed out because tests/resume.test.js had not been replaced; fixed by replacing the file
 - Tests: user reported all tests passed (66) and the Postman checks worked
 - Commit: not recorded
+
+## 2026-12-12, Phase 4, Step 17: outreach records and linking contacts
+- What: Outreach model (one record per contact and campaign, unique index); link, list and unlink API; archived, Do Not Contact and unknown contacts are skipped and reported; deleting a contact or a campaign deletes its outreach records; `jobId` added to campaigns (it was in the spec and missed in Step 16)
+- Files: server/src/{models/{Outreach,Campaign}.js,validators/{outreach,campaign}.validator.js,services/{outreach,campaign,contact}.service.js,controllers/outreach.controller.js,routes/campaign.routes.js}, tests/{outreach,campaign,suppression}.test.js
+- Issue met: a Postman GET request had an invalid JSON body and returned 400 "Invalid request"; fixed by clearing the body (GET and DELETE need none)
+- Tests: user reported all tests passed and the Postman checks worked
+- Commit: not recorded
