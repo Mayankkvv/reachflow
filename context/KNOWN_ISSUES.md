@@ -22,3 +22,5 @@ No code bugs recorded. These are design risks.
 | KI-016 | Two identical link requests at the same instant could hit the unique index and return a 500 for one of them | Outreach | Accepted for now; the data stays correct | Open |
 | KI-017 | A contact who is linked to a campaign and later marked Do Not Contact stays linked; the list only flags them | Outreach | Phase 6 re-checks the list before every send; Phase 7 skips them | Open |
 | KI-018 | Deleting a contact or campaign removes the parent first, then its outreach records, with no database transaction; a crash in between would leave unreachable outreach records | Outreach | Later phases must check that the campaign and contact still exist before acting | Open |
+| KI-019 | The contact picker does not mark people who are already in the campaign; the result message says how many were already there | Campaign page | Accepted; the server never creates duplicates | Open |
+| KI-020 | The delete prompt on the Contacts page does not mention that the person is also removed from campaigns | Contacts page | To fix the next time ContactsPage.jsx is changed | Open |

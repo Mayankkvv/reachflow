@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 4. **Last verified step:** 17 (Outreach records and linking contacts). **Current step:** 18 (campaigns screen, issued).
-**Next after confirmation:** Step 19: campaign page with the contact picker (ends Phase 4).
+**Phase:** 4. **Last verified step:** 18 (campaigns screen). **Current step:** 19 (campaign page with the contact picker, issued; last step of Phase 4).
+**Next after confirmation:** Phase 5, AI drafts. First verify the current Groq model identifiers.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.

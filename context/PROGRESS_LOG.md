@@ -108,3 +108,10 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Issue met: a Postman GET request had an invalid JSON body and returned 400 "Invalid request"; fixed by clearing the body (GET and DELETE need none)
 - Tests: user reported all tests passed and the Postman checks worked
 - Commit: not recorded
+
+## 2026-12-12, Phase 4, Step 18: campaigns screen
+- What: Campaigns page (status filter, pages), create and edit form with a resume picker, delete with a warning, Campaigns link in the navigation
+- Files: client/src/{api/campaigns.js,lib/campaignOptions.js,components/{CampaignForm,Layout}.jsx,pages/CampaignsPage.jsx,App.jsx}
+- Design note: the form keeps Save disabled until the resume list has loaded, because saving replaces the whole campaign and could wipe the chosen resume
+- Tests: user reported everything works (browser checks, lint, build)
+- Commit: not recorded
