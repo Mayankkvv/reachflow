@@ -36,3 +36,14 @@ export async function importContacts(file, dryRun) {
   })
   return response.data.data
 }
+
+// A Do Not Contact person is never imported, added or emailed
+export async function markDoNotContact(id) {
+  const response = await apiClient.post(`/contacts/${id}/do-not-contact`)
+  return response.data.data.contact
+}
+
+export async function allowContact(id) {
+  const response = await apiClient.delete(`/contacts/${id}/do-not-contact`)
+  return response.data.data.contact
+}

@@ -1,6 +1,6 @@
-import { ExternalLink, Pencil, Trash2, UserPlus } from 'lucide-react'
+import { Ban, ExternalLink, Pencil, Trash2, Undo2, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { deleteContact, listContacts } from '../api/contacts.js'
+import { allowContact, deleteContact, listContacts, markDoNotContact } from '../api/contacts.js'
 import { readApiError } from '../api/errors.js'
 import ContactForm from '../components/ContactForm.jsx'
 import { RELATIONSHIP_LABELS, STATUS_LABELS } from '../lib/contactOptions.js'
@@ -17,7 +17,7 @@ export default function ContactsPage() {
   const [list, setList] = useState({ key: '' }) // last answer from the server
   const [editing, setEditing] = useState(undefined) // undefined: closed, null: new
   const [message, setMessage] = useState(null) // { ok, text }
-  const [deletingId, setDeletingId] = useState('')
+  const [actingId, setActingId] = useState('') // contact with an action in progress
 
   const key = JSON.stringify([filters, version])
   const loading = list.key !== key
@@ -79,20 +79,41 @@ export default function ContactsPage() {
     reload()
   }
 
-  async function handleDelete(contact) {
-    if (!window.confirm(`Delete ${contact.fullName}? This cannot be undone.`)) return
-
-    setDeletingId(contact.id)
+  // Runs one action on one contact, then shows what happened
+  async function act(contact, action, successText) {
+    setActingId(contact.id)
     setMessage(null)
     try {
-      await deleteContact(contact.id)
-      setMessage({ ok: true, text: 'Contact deleted' })
+      await action()
+      setMessage({ ok: true, text: successText })
       reload()
     } catch (error) {
       setMessage({ ok: false, text: readApiError(error).message })
     } finally {
-      setDeletingId('')
+      setActingId('')
     }
+  }
+
+  function handleDelete(contact) {
+    const warning = contact.doNotContact
+      ? '\n\nThey stay on your Do Not Contact list, as a one-way fingerprint of the email, so they cannot be added again.'
+      : ''
+    if (!window.confirm(`Delete ${contact.fullName}? This cannot be undone.${warning}`)) return
+
+    act(contact, () => deleteContact(contact.id), 'Contact deleted')
+  }
+
+  function handleBlock(contact) {
+    const question = `Mark ${contact.fullName} as Do Not Contact?\n\nReachFlow will never import, add or email this address again, even if you delete the contact.`
+    if (!window.confirm(question)) return
+
+    act(contact, () => markDoNotContact(contact.id), 'Marked as Do Not Contact')
+  }
+
+  function handleAllow(contact) {
+    if (!window.confirm(`Allow contact with ${contact.fullName} again?`)) return
+
+    act(contact, () => allowContact(contact.id), 'Contact allowed again')
   }
 
   if (editing !== undefined) {
@@ -198,6 +219,11 @@ export default function ContactsPage() {
                     <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
                       {RELATIONSHIP_LABELS[contact.relationshipType]}
                     </span>
+                    {contact.doNotContact && (
+                      <span className="ml-1 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">
+                        Do Not Contact
+                      </span>
+                    )}
                     {contact.status === 'archived' && (
                       <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                         Archived
@@ -233,10 +259,31 @@ export default function ContactsPage() {
                 >
                   <Pencil className="size-4" aria-hidden="true" />
                 </button>
+                {contact.doNotContact ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAllow(contact)}
+                    disabled={actingId === contact.id}
+                    aria-label={`Allow contact with ${contact.fullName} again`}
+                    className="rounded-md p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-60"
+                  >
+                    <Undo2 className="size-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleBlock(contact)}
+                    disabled={actingId === contact.id}
+                    aria-label={`Mark ${contact.fullName} as Do Not Contact`}
+                    className="rounded-md p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-60"
+                  >
+                    <Ban className="size-4" aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => handleDelete(contact)}
-                  disabled={deletingId === contact.id}
+                  disabled={actingId === contact.id}
                   aria-label={`Delete ${contact.fullName}`}
                   className="rounded-md p-2 text-red-600 hover:bg-red-50 disabled:opacity-60"
                 >

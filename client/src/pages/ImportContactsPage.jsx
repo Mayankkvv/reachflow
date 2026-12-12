@@ -13,10 +13,11 @@ const TEMPLATE = 'name,email,company,job title,relationship,linkedin,notes\r\n'
 const TEMPLATE_URL = `data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`
 
 // Skipped rows of both kinds, in the order they appear in the file
-function listProblems({ invalid, duplicates }) {
+function listProblems({ invalid, duplicates, blocked }) {
   return [
     ...invalid.map((item) => ({ row: item.row, text: item.errors.join('; ') })),
     ...duplicates.map((item) => ({ row: item.row, text: `${item.email}: ${item.reason}` })),
+    ...blocked.map((item) => ({ row: item.row, text: `${item.email}: On your Do Not Contact list` })),
   ].sort((a, b) => a.row - b.row)
 }
 
@@ -125,8 +126,8 @@ export default function ImportContactsPage() {
               <p className="mt-1 text-sm text-slate-600">
                 {report.totalRows} {report.totalRows === 1 ? 'row' : 'rows'}: {report.readyCount}{' '}
                 ready to import,{' '}
-                {report.duplicates.length} duplicate, {report.invalid.length} with errors. Nothing
-                is saved yet.
+                {report.duplicates.length} duplicate, {report.blocked.length} on your Do Not Contact
+                list, {report.invalid.length} with errors. Nothing is saved yet.
               </p>
             </>
           )}
