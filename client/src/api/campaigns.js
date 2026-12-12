@@ -11,6 +11,11 @@ export async function listCampaigns(filters, signal) {
   return data // { campaigns, pagination }
 }
 
+export async function getCampaign(id, signal) {
+  const response = await apiClient.get(`/campaigns/${id}`, { signal })
+  return response.data.data.campaign
+}
+
 export async function createCampaign(campaign) {
   const response = await apiClient.post('/campaigns', campaign)
   return response.data.data.campaign

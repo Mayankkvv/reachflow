@@ -5,6 +5,20 @@ export const CAMPAIGN_STATUS_LABELS = {
   completed: 'Completed',
 }
 
+// Where a person is in a campaign. Only "New" is used until drafts are added
+export const OUTREACH_STAGE_LABELS = {
+  new: 'New',
+  drafted: 'Drafted',
+  approved: 'Approved',
+  scheduled: 'Scheduled',
+  sent: 'Sent',
+  replied: 'Replied',
+  'referral-received': 'Referral received',
+  declined: 'Declined',
+  'no-response': 'No response',
+  'do-not-contact': 'Do Not Contact',
+}
+
 const EMPTY_CAMPAIGN = {
   name: '',
   company: '',

@@ -1,5 +1,6 @@
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { deleteCampaign, listCampaigns } from '../api/campaigns.js'
 import { readApiError } from '../api/errors.js'
 import CampaignForm from '../components/CampaignForm.jsx'
@@ -112,6 +113,7 @@ export default function CampaignsPage() {
       </div>
       <p className="mt-1 text-slate-600">
         A campaign is one job you are reaching out about, with the resume you will attach.
+        Open a campaign to choose the people to contact.
       </p>
 
       <div className="mt-5">
@@ -166,7 +168,9 @@ export default function CampaignsPage() {
               <li key={campaign.id} className="flex items-start gap-3 p-4">
                 <div className="min-w-0 flex-1 wrap-break-words">
                   <p className="font-medium">
-                    {campaign.name}
+                    <Link to={`/campaigns/${campaign.id}`} className="hover:underline">
+                      {campaign.name}
+                    </Link>
                     <span
                       className={`ml-2 rounded-full px-2 py-0.5 text-xs ${STATUS_STYLES[campaign.status]}`}
                     >

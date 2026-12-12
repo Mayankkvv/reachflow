@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import CampaignPage from './pages/CampaignPage.jsx'
 import CampaignsPage from './pages/CampaignsPage.jsx'
 import ContactsTabs from './components/ContactsTabs.jsx'
 import Layout from './components/Layout.jsx'
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="resumes" element={<ResumesPage />} />
           <Route path="campaigns" element={<CampaignsPage />} />
+          <Route path="campaigns/:id" element={<CampaignPage />} />
           {/* Both contact pages share the tabs above them */}
           <Route path="contacts" element={<ContactsTabs />}>
             <Route index element={<ContactsPage />} />
