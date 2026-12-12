@@ -53,6 +53,22 @@ Later collections that point to a contact must be deleted along with it.
 
 Unique index: user + emailHash. Kept when the contact is deleted.
 
+### campaigns (`server/src/models/Campaign.js`, verified in Step 16)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| user | ObjectId -> users | yes | owner |
+| name | String | yes | max 100 |
+| company, roleTitle | String | yes | max 120 |
+| jobUrl | String | no | http(s), max 200 |
+| location | String | no | max 120 |
+| jobDescription | String | no | max 10000; untrusted text for the AI |
+| notes | String | no | max 2000 |
+| resume | ObjectId -> resumes | no | null when none chosen; must belong to the same user |
+| status | String | no | active (default), paused, completed |
+| createdAt, updatedAt | Date | auto | timestamps |
+
+Indexes: user + createdAt; user + resume. Step 17 (issued, not yet verified) adds a `jobId` field (max 60) and the `outreach` collection.
+
 ## Planned
 The table below includes later additions to User.
 

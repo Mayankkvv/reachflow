@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 4. **Last verified step:** 15 (Do Not Contact screen; Phase 3 complete). **Current step:** 16 (campaign model and API, issued).
-**Next after confirmation:** Step 17: Outreach records and linking contacts to a campaign.
+**Phase:** 4. **Last verified step:** 16 (campaigns API). **Current step:** 17 (Outreach records and linking contacts, issued).
+**Next after confirmation:** Step 18: campaign screens.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.
@@ -15,7 +15,7 @@
 - Complete files, Windows PowerShell, npm, no TypeScript, WSL or Docker.
 - Check official docs for changing APIs. Never ask for secrets.
 
-**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-008, D-017, D-020 and D-021 still proposals).
+**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-008, D-017, D-022 and D-023 still proposals; D-020 and D-021 accepted).
 **Blockers:** none. **Risks:** KNOWN_ISSUES.md.
 
 **Commands:** `npm run dev` in `server/` and in `client/`; `npm test` in `server/`.

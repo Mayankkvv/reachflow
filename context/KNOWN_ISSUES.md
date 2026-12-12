@@ -19,3 +19,6 @@ No code bugs recorded. These are design risks.
 | KI-013 | A deleted person can only be removed from the list through the API (`DELETE /api/suppressions`), not a screen | Suppression | Accepted for now | Open |
 | KI-014 | An email added to the list between an import preview and the send could race in theory | Import and send | Phase 6 re-checks the list before every send | Open |
 | KI-015 | A resume could be deleted at the same instant a campaign is created with it (check and delete are separate database calls) | Campaigns | Accepted for now; Phase 6 re-checks the resume exists before every send | Open |
+| KI-016 | Two identical link requests at the same instant could hit the unique index and return a 500 for one of them | Outreach | Accepted for now; the data stays correct | Open |
+| KI-017 | A contact who is linked to a campaign and later marked Do Not Contact stays linked; the list only flags them | Outreach | Phase 6 re-checks the list before every send; Phase 7 skips them | Open |
+| KI-018 | Deleting a contact or campaign removes the parent first, then its outreach records, with no database transaction; a crash in between would leave unreachable outreach records | Outreach | Later phases must check that the campaign and contact still exist before acting | Open |

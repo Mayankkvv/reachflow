@@ -94,3 +94,10 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: client/src/{api/contacts.js,pages/ContactsPage.jsx,pages/ImportContactsPage.jsx}
 - Tests: user reported all tests passed (browser checks, lint, build) and pushed to GitHub
 - Commit: not recorded
+
+## 2026-12-12, Phase 4, Step 16: campaigns API
+- What: Campaign model; create, list (status filter, pages), read, replace and delete; a campaign can use only the user's own resume; a resume used by a campaign cannot be deleted (409)
+- Files: server/src/{models/Campaign.js,validators/campaign.validator.js,services/{campaign,resume}.service.js,controllers/campaign.controller.js,routes/campaign.routes.js,app.js}, tests/{campaign,resume}.test.js
+- Issue met: one resume test timed out because tests/resume.test.js had not been replaced; fixed by replacing the file
+- Tests: user reported all tests passed (66) and the Postman checks worked
+- Commit: not recorded

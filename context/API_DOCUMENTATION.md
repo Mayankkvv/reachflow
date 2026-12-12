@@ -84,8 +84,20 @@ Files: `routes/contact.routes.js`, `controllers/contact.controller.js`, `service
 Also: every contact now has `doNotContact`; adding or editing a contact to a blocked email returns 409; CSV import reports `blocked` rows and never imports them.
 Files: `services/suppression.service.js`, `controllers/suppression.controller.js`, `routes/suppression.routes.js`
 
+### Campaigns (verified in Step 16; session cookie required; POST, PUT and DELETE also need the client header)
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/campaigns?status&page&limit | 200 `data.campaigns` (each with `resume: { id, fileName }` or null) and `data.pagination` | 400, 401 |
+| POST /api/campaigns | 201 `data.campaign` | 400, 401, 403 |
+| GET /api/campaigns/:id | 200 `data.campaign` | 401, 404 |
+| PUT /api/campaigns/:id (replaces the whole campaign; a missing `resumeId` clears the resume) | 200 `data.campaign` | 400, 401, 403, 404 |
+| DELETE /api/campaigns/:id | 200 | 401, 403, 404 |
+
+Body fields: name*, company*, roleTitle*, jobUrl, location, jobDescription, notes, resumeId (one of the user's resumes, or empty), status (active, paused, completed). A resumeId that is not the user's returns 400 on `resumeId`. `DELETE /api/resumes/:id` returns 409 while a campaign uses the resume.
+Files: `routes/campaign.routes.js`, `controllers/campaign.controller.js`, `services/campaign.service.js`, `validators/campaign.validator.js`
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-/api/campaigns, /api/outreach, /api/drafts, /api/gmail, /api/followups, /api/analytics
+/api/campaigns/:id/outreach (Step 17, issued, not yet verified), /api/drafts, /api/gmail, /api/followups, /api/analytics
