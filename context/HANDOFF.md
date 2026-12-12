@@ -1,4 +1,4 @@
-# Handoff (2026-12-11)
+# Handoff (2026-12-12)
 
 **ReachFlow:** AI referral and outreach CRM for job seekers. Every email and follow-up needs explicit user approval; AI never invents facts.
 
@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 3. **Last verified step:** 14 (Do Not Contact backend). **Current step:** 15 (Do Not Contact screen, issued).
-**Next after confirmation:** Phase 4, Step 16: campaigns.
+**Phase:** 4. **Last verified step:** 15 (Do Not Contact screen; Phase 3 complete). **Current step:** 16 (campaign model and API, issued).
+**Next after confirmation:** Step 17: Outreach records and linking contacts to a campaign.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.
@@ -15,7 +15,7 @@
 - Complete files, Windows PowerShell, npm, no TypeScript, WSL or Docker.
 - Check official docs for changing APIs. Never ask for secrets.
 
-**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-010 and D-017 still proposals).
+**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-008, D-017, D-020 and D-021 still proposals).
 **Blockers:** none. **Risks:** KNOWN_ISSUES.md.
 
 **Commands:** `npm run dev` in `server/` and in `client/`; `npm test` in `server/`.

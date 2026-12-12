@@ -18,3 +18,4 @@ No code bugs recorded. These are design risks.
 | KI-012 | If SUPPRESSION_KEY is lost or changed, every Do Not Contact entry stops matching | Suppression | Keep the key in a safe place; never rotate it casually | Open |
 | KI-013 | A deleted person can only be removed from the list through the API (`DELETE /api/suppressions`), not a screen | Suppression | Accepted for now | Open |
 | KI-014 | An email added to the list between an import preview and the send could race in theory | Import and send | Phase 6 re-checks the list before every send | Open |
+| KI-015 | A resume could be deleted at the same instant a campaign is created with it (check and delete are separate database calls) | Campaigns | Accepted for now; Phase 6 re-checks the resume exists before every send | Open |

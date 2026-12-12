@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app.js';
+import { Campaign } from '../src/models/Campaign.js';
 import { Resume } from '../src/models/Resume.js';
 import { User } from '../src/models/User.js';
 
@@ -16,6 +17,8 @@ beforeEach(() => {
   const user = User.hydrate({ _id: USER_ID, name: 'Test', email: 't@example.com', tokenVersion: 0 });
   jest.spyOn(User, 'findById').mockResolvedValue(user);
   jest.spyOn(Resume, 'countDocuments').mockResolvedValue(0);
+  // No campaign uses the resume unless a test says so
+  jest.spyOn(Campaign, 'countDocuments').mockResolvedValue(0);
   create = jest.spyOn(Resume, 'create').mockImplementation(async (data) => {
     const resume = Resume.hydrate({ _id: RESUME_ID, ...data, createdAt: new Date() });
     await resume.validate();
@@ -94,6 +97,21 @@ describe('resumes', () => {
     expect(findOne).toHaveBeenCalledWith({ _id: RESUME_ID, user: USER_ID });
     expect(response.headers['content-type']).toBe('application/pdf');
     expect(response.headers['content-disposition']).toContain('attachment');
+  });
+
+  it('refuses to delete a resume that a campaign uses', async () => {
+    const remove = jest.spyOn(Resume, 'findOneAndDelete');
+    const count = Campaign.countDocuments.mockResolvedValue(2);
+
+    const response = await request(app)
+      .delete(`/api/resumes/${RESUME_ID}`)
+      .set('Cookie', cookie())
+      .set('X-ReachFlow-Client', 'test')
+      .expect(409);
+
+    expect(count).toHaveBeenCalledWith({ user: USER_ID, resume: RESUME_ID });
+    expect(response.body.message).toContain('2 campaigns');
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it('answers 404 for another user’s file or a bad ID', async () => {

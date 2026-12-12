@@ -88,3 +88,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: server/src/{config/env.js,models/Suppression.js,services/{suppression,contact,contactImport}.service.js,validators/suppression.validator.js,controllers/{contact,suppression}.controller.js,routes/{contact,suppression}.routes.js,app.js}, tests/{setup,contact,contactImport,suppression}.test.js; new env var SUPPRESSION_KEY
 - Tests: user reported all Postman checks passed, then pushed to GitHub
 - Commit: not recorded
+
+## 2026-12-12, Phase 3, Step 15: Do Not Contact screen (Phase 3 complete)
+- What: Do Not Contact badge, block and allow-again buttons, delete warning for blocked contacts, blocked rows in the CSV import report
+- Files: client/src/{api/contacts.js,pages/ContactsPage.jsx,pages/ImportContactsPage.jsx}
+- Tests: user reported all tests passed (browser checks, lint, build) and pushed to GitHub
+- Commit: not recorded

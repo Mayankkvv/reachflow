@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
+import { Campaign } from '../models/Campaign.js';
 import { Resume } from '../models/Resume.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -80,6 +81,18 @@ export async function getResumeFile(userId, resumeId) {
 }
 
 export async function removeResume(userId, resumeId) {
-  const resume = await Resume.findOneAndDelete(ownedBy(userId, resumeId));
+  const filter = ownedBy(userId, resumeId);
+
+  // A campaign must never point at a resume that no longer exists
+  const inUse = await Campaign.countDocuments({ user: userId, resume: resumeId });
+  if (inUse > 0) {
+    const noun = inUse === 1 ? 'campaign' : 'campaigns';
+    throw new AppError(
+      409,
+      `This resume is used by ${inUse} ${noun}. Choose another resume there, or delete ${inUse === 1 ? 'it' : 'them'}, first`
+    );
+  }
+
+  const resume = await Resume.findOneAndDelete(filter);
   if (!resume) throw notFound();
 }

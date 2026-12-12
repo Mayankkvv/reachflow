@@ -3,6 +3,7 @@ import express from 'express';
 import { csrfProtection } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
+import campaignRoutes from './routes/campaign.routes.js';
 import contactRoutes from './routes/contact.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import profileRoutes from './routes/profile.routes.js';
@@ -25,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/campaigns', campaignRoutes);
 app.use('/api/suppressions', suppressionRoutes);
 
 // These two must stay last
