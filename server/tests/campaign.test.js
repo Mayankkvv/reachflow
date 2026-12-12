@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app.js';
 import { Campaign } from '../src/models/Campaign.js';
+import { Outreach } from '../src/models/Outreach.js';
 import { Resume } from '../src/models/Resume.js';
 import { User } from '../src/models/User.js';
 
@@ -88,10 +89,11 @@ describe('campaigns', () => {
     const findOne = mockResume(myResume());
 
     const response = await call('post', '/api/campaigns')
-      .send({ ...VALID, resumeId: RESUME_ID })
+      .send({ ...VALID, jobId: ' 12345 ', resumeId: RESUME_ID })
       .expect(201);
 
     expect(findOne).toHaveBeenCalledWith({ _id: RESUME_ID, user: USER_ID });
+    expect(response.body.data.campaign.jobId).toBe('12345');
     expect(response.body.data.campaign.resume).toEqual({ id: RESUME_ID, fileName: 'My Resume.pdf' });
   });
 
@@ -186,13 +188,18 @@ describe('campaigns', () => {
     await call('delete', '/api/campaigns/not-an-id').expect(404);
   });
 
-  it('deletes my campaign', async () => {
+  it('deletes my campaign together with its outreach records', async () => {
     const remove = jest
       .spyOn(Campaign, 'findOneAndDelete')
       .mockResolvedValue(makeCampaign(VALID));
+    const removeOutreach = jest.spyOn(Outreach, 'deleteMany').mockResolvedValue({ deletedCount: 3 });
 
     await call('delete', `/api/campaigns/${CAMPAIGN_ID}`).expect(200);
 
     expect(remove).toHaveBeenCalledWith({ _id: CAMPAIGN_ID, user: USER_ID });
+    expect(removeOutreach).toHaveBeenCalledTimes(1);
+    const filter = removeOutreach.mock.calls[0][0];
+    expect(filter.user).toBe(USER_ID);
+    expect(String(filter.campaign)).toBe(CAMPAIGN_ID);
   });
 });

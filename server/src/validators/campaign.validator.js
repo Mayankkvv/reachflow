@@ -14,6 +14,7 @@ export const campaignSchema = z.strictObject({
   name: required('Campaign name', 100),
   company: required('Company', 120),
   roleTitle: required('Role', 120),
+  jobId: text(60),
   jobUrl: link,
   location: text(120),
   jobDescription: text(10000),

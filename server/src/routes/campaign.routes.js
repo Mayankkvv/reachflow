@@ -6,9 +6,15 @@ import {
   getMyCampaign,
   getMyCampaigns,
 } from '../controllers/campaign.controller.js';
+import {
+  getCampaignOutreach,
+  linkContactsToCampaign,
+  removeContactFromCampaign,
+} from '../controllers/outreach.controller.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate, validateQuery } from '../middleware/validate.js';
 import { campaignQuerySchema, campaignSchema } from '../validators/campaign.validator.js';
+import { linkSchema, outreachQuerySchema } from '../validators/outreach.validator.js';
 
 const router = Router();
 
@@ -19,5 +25,10 @@ router.post('/', validate(campaignSchema), addCampaign);
 router.get('/:id', getMyCampaign);
 router.put('/:id', validate(campaignSchema), editCampaign);
 router.delete('/:id', deleteCampaign);
+
+// The contacts linked to a campaign (one Outreach record each)
+router.get('/:id/outreach', validateQuery(outreachQuerySchema), getCampaignOutreach);
+router.post('/:id/outreach', validate(linkSchema), linkContactsToCampaign);
+router.delete('/:id/outreach/:outreachId', removeContactFromCampaign);
 
 export default router;

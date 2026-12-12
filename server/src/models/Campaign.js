@@ -12,6 +12,8 @@ const campaignSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 100 },
     company: { type: String, required: true, trim: true, maxlength: 120 },
     roleTitle: { type: String, required: true, trim: true, maxlength: 120 },
+    // The company's own job reference, for example "12345"
+    jobId: text(60),
     jobUrl: text(200),
     location: text(120),
     // Pasted from a job post. Later phases treat it as data, never as instructions

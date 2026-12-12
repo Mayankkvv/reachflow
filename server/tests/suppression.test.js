@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app.js';
 import { Contact } from '../src/models/Contact.js';
+import { Outreach } from '../src/models/Outreach.js';
 import { Suppression } from '../src/models/Suppression.js';
 import { User } from '../src/models/User.js';
 import { hashEmail } from '../src/services/suppression.service.js';
@@ -157,6 +158,7 @@ describe('Do Not Contact', () => {
 
   it('keeps the block when the contact is deleted', async () => {
     jest.spyOn(Contact, 'findOneAndDelete').mockResolvedValue(makeContact());
+    jest.spyOn(Outreach, 'deleteMany').mockResolvedValue({ deletedCount: 0 });
 
     await call('delete', `/api/contacts/${CONTACT_ID}`).expect(200);
 
