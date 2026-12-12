@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 3. **Last verified step:** 13 (CSV import screen). **Current step:** 14 (Do Not Contact backend, issued).
-**Next after confirmation:** Step 15, Do Not Contact screen.
+**Phase:** 3. **Last verified step:** 14 (Do Not Contact backend). **Current step:** 15 (Do Not Contact screen, issued).
+**Next after confirmation:** Phase 4, Step 16: campaigns.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.

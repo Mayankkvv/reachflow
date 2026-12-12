@@ -82,3 +82,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: client/src/{api/contacts.js,components/ContactsTabs.jsx,pages/ImportContactsPage.jsx,App.jsx}
 - Tests: user reported all passed and committed it
 - Commit: not recorded
+
+## 2026-12-12, Phase 3, Step 14: Do Not Contact backend
+- What: suppressions collection with HMAC email fingerprints; mark and allow endpoints; blocks adding, editing to, and importing a blocked email; block survives contact deletion
+- Files: server/src/{config/env.js,models/Suppression.js,services/{suppression,contact,contactImport}.service.js,validators/suppression.validator.js,controllers/{contact,suppression}.controller.js,routes/{contact,suppression}.routes.js,app.js}, tests/{setup,contact,contactImport,suppression}.test.js; new env var SUPPRESSION_KEY
+- Tests: user reported all Postman checks passed, then pushed to GitHub
+- Commit: not recorded

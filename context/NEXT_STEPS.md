@@ -1,17 +1,17 @@
 # Next steps
 
-- **Phase:** 3. **Current step:** 14, Do Not Contact backend.
-- **Exact next task:** user adds SUPPRESSION_KEY to server/.env, runs Step 14 and shares results.
-- **Prerequisites:** Step 13 committed (done).
-- **Files:** server/src/{config/env.js,models/Suppression.js,services/{suppression,contact,contactImport}.service.js,validators/suppression.validator.js,controllers/{contact,suppression}.controller.js,routes/{contact,suppression}.routes.js,app.js}, tests/{setup,contact,contactImport,suppression}.test.js
-- **Expected:** a contact can be marked Do Not Contact; blocked emails cannot be added or imported, even after the contact is deleted.
-- **Tests:** `npm test` (54), Postman checks against Atlas.
+- **Phase:** 3. **Current step:** 15, Do Not Contact screen (last step of Phase 3).
+- **Exact next task:** user runs Step 15 and shares results.
+- **Prerequisites:** Step 14 committed (done).
+- **Files:** client/src/{api/contacts.js,pages/ContactsPage.jsx,pages/ImportContactsPage.jsx}
+- **Expected:** a Do Not Contact badge, mark and allow buttons, a delete warning for blocked contacts, and blocked rows in the import report.
+- **Tests:** browser checks, `npm run lint`, `npm run build`.
 
-## Rest of Phase 3
-- Step 15: Do Not Contact screen (badge, mark and allow buttons, import report); finishes Phase 3
+## Next phase
+- Phase 4, Campaigns: Campaign model and API, choose a resume, link contacts (Outreach records), campaign screens. Blocked and archived contacts must not be linkable.
 
 ## Later phases
-4. Campaigns: CRUD, resume selection, link contacts (Outreach), UI
+4. Campaigns: CRUD, resume selection, link contacts (Outreach), UI (next after Step 15)
 5. AI drafts: Groq setup (verify current models), prompts, JSON validation, fact checks, review and approval UI
 6. Gmail: OAuth, token encryption, send approved mail with resume, send state machine, history
 7. Queue: Redis, BullMQ, scheduling, limits, windows, retries, reconciliation

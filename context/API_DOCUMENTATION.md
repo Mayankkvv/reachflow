@@ -74,7 +74,7 @@ Files: `routes/contact.routes.js`, `controllers/contact.controller.js`, `service
 - Errors: 400, 401, 403, 413, 429
 - Files: `services/contactImport.service.js`, `controllers/contactImport.controller.js`, `middleware/upload.js`
 
-### Do Not Contact (session cookie and client header required)
+### Do Not Contact (verified in Step 14; session cookie and client header required)
 | Endpoint | Success | Errors |
 |---|---|---|
 | POST /api/contacts/:id/do-not-contact (body optional: `reason` manual or opted-out) | 200 `data.contact` with `doNotContact: true` | 400, 401, 403, 404 |

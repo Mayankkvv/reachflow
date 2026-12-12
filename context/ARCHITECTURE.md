@@ -1,6 +1,6 @@
 # Architecture
 
-## Current (verified through Step 13)
+## Current (verified through Step 14)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes and contacts pages. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
@@ -8,8 +8,8 @@
   - `middleware/errorHandler.js` returns consistent errors; `utils/AppError.js` for expected ones.
 - Resume uploads go through Multer in memory into the `resumes` collection.
 - Contacts API with owner-scoped queries; CSV import uses upserts so existing contacts are never overwritten.
-- Do Not Contact: keyed email fingerprints in `suppressions` (Step 14, not yet verified); checked when adding, editing and importing contacts. Phase 6 must check it before every send.
-- MongoDB Atlas with `users`, `resumes`, `contacts` and (Step 14) `suppressions`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
+- Do Not Contact: keyed email fingerprints in `suppressions` (Step 14, verified); checked when adding, editing and importing contacts. Phase 6 must check it before every send.
+- MongoDB Atlas with `users`, `resumes`, `contacts` and `suppressions`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
 - Auth: login sets a signed JWT in an httpOnly cookie; `requireAuth` checks the signature, that the user exists and `tokenVersion`; `csrf.js` guards state-changing requests.
 - No queue or integrations.
 
