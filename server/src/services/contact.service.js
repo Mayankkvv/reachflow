@@ -1,11 +1,17 @@
 import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
 import { AppError } from '../utils/AppError.js';
+import {
+  addSuppression,
+  findSuppressed,
+  isSuppressed,
+  removeSuppression,
+} from './suppression.service.js';
 
 const notFound = () => new AppError(404, 'Contact not found');
 
 // What the browser is allowed to see
-function toPublicContact(contact) {
+function toPublicContact(contact, doNotContact) {
   return {
     id: contact._id.toString(),
     fullName: contact.fullName,
@@ -16,6 +22,7 @@ function toPublicContact(contact) {
     linkedinUrl: contact.linkedinUrl,
     notes: contact.notes,
     status: contact.status,
+    doNotContact,
     createdAt: contact.createdAt,
     updatedAt: contact.updatedAt,
   };
@@ -40,6 +47,20 @@ async function rejectDuplicates(action) {
     const message = 'You already have a contact with this email';
     throw new AppError(409, message, [{ field: 'email', message }]);
   }
+}
+
+// A person on the Do Not Contact list cannot be added again
+async function rejectSuppressed(userId, email) {
+  if (!(await isSuppressed(userId, email))) return;
+
+  const message = 'This email is on your Do Not Contact list';
+  throw new AppError(409, message, [{ field: 'email', message }]);
+}
+
+// One database question for the whole page, not one per contact
+async function withFlags(userId, contacts) {
+  const blocked = await findSuppressed(userId, contacts.map((contact) => contact.email));
+  return contacts.map((contact) => toPublicContact(contact, blocked.has(contact.email)));
 }
 
 async function findContact(userId, contactId) {
@@ -67,30 +88,49 @@ export async function listContacts(userId, { search, relationshipType, status, p
   ]);
 
   return {
-    contacts: contacts.map(toPublicContact),
+    contacts: await withFlags(userId, contacts),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   };
 }
 
 export async function createContact(userId, data) {
+  await rejectSuppressed(userId, data.email);
+
   // user is set last, so the request body can never choose the owner
   const contact = await rejectDuplicates(() => Contact.create({ ...data, user: userId }));
-  return toPublicContact(contact);
+  return toPublicContact(contact, false);
 }
 
 export async function getContact(userId, contactId) {
-  return toPublicContact(await findContact(userId, contactId));
+  const [contact] = await withFlags(userId, [await findContact(userId, contactId)]);
+  return contact;
 }
 
 export async function updateContact(userId, contactId, data) {
   const contact = await findContact(userId, contactId);
+  if (data.email !== contact.email) await rejectSuppressed(userId, data.email);
+
   contact.set(data);
   await rejectDuplicates(() => contact.save()); // runs Mongoose validation
-  return toPublicContact(contact);
+  return (await withFlags(userId, [contact]))[0];
 }
 
+// The Do Not Contact entry is deliberately kept: deleting a contact must not
+// make it possible to import or add the same person again
 // Later phases must also delete this contact's outreach data here
 export async function removeContact(userId, contactId) {
   const contact = await Contact.findOneAndDelete(ownedBy(userId, contactId));
   if (!contact) throw notFound();
+}
+
+export async function markDoNotContact(userId, contactId, reason) {
+  const contact = await findContact(userId, contactId);
+  await addSuppression(userId, contact.email, reason);
+  return toPublicContact(contact, true);
+}
+
+export async function allowContactAgain(userId, contactId) {
+  const contact = await findContact(userId, contactId);
+  await removeSuppression(userId, contact.email);
+  return toPublicContact(contact, false);
 }

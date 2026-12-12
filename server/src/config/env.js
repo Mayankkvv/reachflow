@@ -28,10 +28,21 @@ if (!jwtSecret || jwtSecret.length < 32 || /[<>]/.test(jwtSecret)) {
   fail('JWT_SECRET must be a random value of at least 32 characters');
 }
 
+// Used to fingerprint Do Not Contact emails. It is NOT the same as JWT_SECRET,
+// so changing the login secret can never erase the Do Not Contact list
+const suppressionKey = process.env.SUPPRESSION_KEY?.trim();
+if (!suppressionKey || suppressionKey.length < 32 || /[<>]/.test(suppressionKey)) {
+  fail('SUPPRESSION_KEY must be a random value of at least 32 characters');
+}
+if (suppressionKey === jwtSecret) {
+  fail('SUPPRESSION_KEY must be different from JWT_SECRET');
+}
+
 export const env = Object.freeze({
   nodeEnv,
   isProduction: nodeEnv === 'production',
   port,
   mongoUri,
   jwtSecret,
+  suppressionKey,
 });

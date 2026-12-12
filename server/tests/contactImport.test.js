@@ -3,6 +3,8 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app.js';
 import { Contact } from '../src/models/Contact.js';
+import { Suppression } from '../src/models/Suppression.js';
+import { hashEmail } from '../src/services/suppression.service.js';
 import { User } from '../src/models/User.js';
 
 const USER_ID = '507f1f77bcf86cd799439011';
@@ -17,6 +19,7 @@ Karan Test,karan.test@example.com,,,college senior,,
 `;
 
 let existing;
+let onList;
 let bulkWrite;
 
 beforeEach(() => {
@@ -24,6 +27,8 @@ beforeEach(() => {
   jest.spyOn(User, 'findById').mockResolvedValue(user);
 
   existing = [];
+  onList = [];
+  jest.spyOn(Suppression, 'find').mockImplementation(() => ({ select: async () => onList }));
   jest.spyOn(Contact, 'find').mockImplementation(() => ({ select: async () => existing }));
   bulkWrite = jest
     .spyOn(Contact, 'bulkWrite')
@@ -77,6 +82,17 @@ describe('CSV import', () => {
 
     expect(body.data.importedCount).toBe(2);
     expect(body.data.duplicates[0]).toMatchObject({ row: 2, reason: 'Already in your contacts' });
+  });
+
+  it('never imports someone on the Do Not Contact list', async () => {
+    onList = [{ emailHash: hashEmail('asha.test@example.com') }];
+
+    const { body } = await upload(CSV, '?dryRun=false').expect(200);
+    const imported = bulkWrite.mock.calls[0][0].map((op) => op.updateOne.filter.email);
+
+    expect(body.data.blocked).toEqual([{ row: 2, email: 'asha.test@example.com' }]);
+    expect(body.data.importedCount).toBe(2);
+    expect(imported).not.toContain('asha.test@example.com');
   });
 
   it('keeps row numbers right when there are blank rows', async () => {

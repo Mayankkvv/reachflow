@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app.js';
 import { Contact } from '../src/models/Contact.js';
+import { Suppression } from '../src/models/Suppression.js';
 import { User } from '../src/models/User.js';
 
 const USER_ID = '507f1f77bcf86cd799439011';
@@ -24,6 +25,8 @@ let create;
 beforeEach(() => {
   const user = User.hydrate({ _id: USER_ID, name: 'Test', email: 't@example.com', tokenVersion: 0 });
   jest.spyOn(User, 'findById').mockResolvedValue(user);
+  // Nobody is on the Do Not Contact list in these tests
+  jest.spyOn(Suppression, 'find').mockImplementation(() => ({ select: async () => [] }));
   create = jest.spyOn(Contact, 'create').mockImplementation(async (data) => makeContact(data));
 });
 
@@ -86,7 +89,7 @@ describe('contacts', () => {
   });
 
   it('lists only my contacts, with filters, safe search and pages', async () => {
-    const { find, query } = mockList([makeContact({ fullName: 'Asha' })], 11);
+    const { find, query } = mockList([makeContact({ fullName: 'Asha', email: 'asha@example.com' })], 11);
 
     const response = await call(
       'get',

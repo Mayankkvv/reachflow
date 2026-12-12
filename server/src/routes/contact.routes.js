@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import {
   addContact,
+  blockContact,
   deleteContact,
   editContact,
   getMyContact,
   getMyContacts,
+  unblockContact,
 } from '../controllers/contact.controller.js';
 import { importMyContacts } from '../controllers/contactImport.controller.js';
 import { importLimiter } from '../middleware/rateLimit.js';
@@ -16,6 +18,7 @@ import {
   contactSchema,
   importQuerySchema,
 } from '../validators/contact.validator.js';
+import { markSchema } from '../validators/suppression.validator.js';
 
 const router = Router();
 
@@ -33,5 +36,7 @@ router.post(
 router.get('/:id', getMyContact);
 router.put('/:id', validate(contactSchema), editContact);
 router.delete('/:id', deleteContact);
+router.post('/:id/do-not-contact', validate(markSchema), blockContact);
+router.delete('/:id/do-not-contact', unblockContact);
 
 export default router;

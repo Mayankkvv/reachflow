@@ -1,7 +1,9 @@
 import {
+  allowContactAgain,
   createContact,
   getContact,
   listContacts,
+  markDoNotContact,
   removeContact,
   updateContact,
 } from '../services/contact.service.js';
@@ -34,4 +36,16 @@ export async function deleteContact(req, res) {
   await removeContact(req.user.id, req.params.id);
 
   res.json({ success: true, message: 'Contact deleted' });
+}
+
+export async function blockContact(req, res) {
+  const contact = await markDoNotContact(req.user.id, req.params.id, req.body.reason);
+
+  res.json({ success: true, message: 'Marked as Do Not Contact', data: { contact } });
+}
+
+export async function unblockContact(req, res) {
+  const contact = await allowContactAgain(req.user.id, req.params.id);
+
+  res.json({ success: true, message: 'Contact allowed again', data: { contact } });
 }

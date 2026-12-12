@@ -2,6 +2,7 @@ import { parse } from 'csv-parse/sync';
 import { Contact } from '../models/Contact.js';
 import { AppError } from '../utils/AppError.js';
 import { contactSchema } from '../validators/contact.validator.js';
+import { findSuppressed } from './suppression.service.js';
 
 export const MAX_ROWS = 500;
 const PREVIEW_ROWS = 10;
@@ -101,6 +102,7 @@ export async function importContacts(userId, file, { dryRun }) {
   const valid = [];
   const invalid = [];
   const duplicates = [];
+  const blocked = [];
   const seen = new Set();
 
   for (const { cells, row } of filled) {
@@ -116,13 +118,18 @@ export async function importContacts(userId, file, { dryRun }) {
     }
   }
 
+  // People on the Do Not Contact list are never imported
+  const onList = await findSuppressed(userId, [...seen]);
+
   // Which of these emails does this user already have?
   const existing = await Contact.find({ user: userId, email: { $in: [...seen] } }).select('email');
   const taken = new Set(existing.map((contact) => contact.email));
 
   const ready = [];
   for (const item of valid) {
-    if (taken.has(item.data.email)) {
+    if (onList.has(item.data.email)) {
+      blocked.push({ row: item.row, email: item.data.email });
+    } else if (taken.has(item.data.email)) {
       duplicates.push({ row: item.row, email: item.data.email, reason: 'Already in your contacts' });
     } else {
       ready.push(item);
@@ -164,6 +171,7 @@ export async function importContacts(userId, file, { dryRun }) {
       relationshipType: data.relationshipType,
     })),
     duplicates,
+    blocked,
     invalid,
     ignoredColumns,
   };

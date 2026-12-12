@@ -7,6 +7,7 @@ import contactRoutes from './routes/contact.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import profileRoutes from './routes/profile.routes.js';
 import resumeRoutes from './routes/resume.routes.js';
+import suppressionRoutes from './routes/suppression.routes.js';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/suppressions', suppressionRoutes);
 
 // These two must stay last
 app.use(notFound);
