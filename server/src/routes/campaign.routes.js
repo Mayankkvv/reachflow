@@ -6,11 +6,13 @@ import {
   getMyCampaign,
   getMyCampaigns,
 } from '../controllers/campaign.controller.js';
+import { createOutreachDraft, getOutreachDrafts } from '../controllers/draft.controller.js';
 import {
   getCampaignOutreach,
   linkContactsToCampaign,
   removeContactFromCampaign,
 } from '../controllers/outreach.controller.js';
+import { aiLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate, validateQuery } from '../middleware/validate.js';
 import { campaignQuerySchema, campaignSchema } from '../validators/campaign.validator.js';
@@ -30,5 +32,9 @@ router.delete('/:id', deleteCampaign);
 router.get('/:id/outreach', validateQuery(outreachQuerySchema), getCampaignOutreach);
 router.post('/:id/outreach', validate(linkSchema), linkContactsToCampaign);
 router.delete('/:id/outreach/:outreachId', removeContactFromCampaign);
+
+// AI drafts for one person in the campaign. Writing a draft never sends anything
+router.get('/:id/outreach/:outreachId/drafts', getOutreachDrafts);
+router.post('/:id/outreach/:outreachId/drafts', aiLimiter, createOutreachDraft);
 
 export default router;

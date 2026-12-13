@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Campaign } from '../models/Campaign.js';
+import { Draft } from '../models/Draft.js';
 import { Outreach } from '../models/Outreach.js';
 import { Resume } from '../models/Resume.js';
 import { AppError } from '../utils/AppError.js';
@@ -31,7 +32,6 @@ function ownedBy(userId, campaignId) {
   return { _id: campaignId, user: userId };
 }
 
-// Also used by the outreach service
 export async function findCampaign(userId, campaignId) {
   const campaign = await Campaign.findOne(ownedBy(userId, campaignId));
   if (!campaign) throw notFound();
@@ -104,11 +104,12 @@ export async function updateCampaign(userId, campaignId, { resumeId, ...data }) 
   return toPublicCampaign(campaign, resume);
 }
 
-// The campaign's outreach records go with it. Later phases must also delete
-// their drafts and messages here
+// The campaign's outreach records and drafts go with it. Later phases must also
+// delete their messages here
 export async function removeCampaign(userId, campaignId) {
   const campaign = await Campaign.findOneAndDelete(ownedBy(userId, campaignId));
   if (!campaign) throw notFound();
 
   await Outreach.deleteMany({ user: userId, campaign: campaign._id });
+  await Draft.deleteMany({ user: userId, campaign: campaign._id });
 }

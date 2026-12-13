@@ -37,8 +37,15 @@ async function logProblem(response) {
   console.error(`[groq] status ${response.status} ${String(detail).slice(0, 300)}`);
 }
 
-// Builds the AI client. The pieces are passed in so tests can replace them
-export function createGroqClient({ apiKey, model, fetchFn = fetch, wait = sleep }) {
+// Builds the AI client. The pieces are passed in so tests can replace them.
+// The default looks up "fetch" at the moment of each call, so a test that
+// replaces the global fetch later is still noticed
+export function createGroqClient({
+  apiKey,
+  model,
+  fetchFn = (...args) => fetch(...args),
+  wait = sleep,
+}) {
   const isConfigured = () => Boolean(apiKey);
 
   // Asks the model for JSON that follows "schema" and returns it parsed.
