@@ -115,3 +115,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Design note: the form keeps Save disabled until the resume list has loaded, because saving replaces the whole campaign and could wipe the chosen resume
 - Tests: user reported everything works (browser checks, lint, build)
 - Commit: not recorded
+
+## 2026-12-13, Phase 4, Step 19: campaign page with the contact picker (Phase 4 complete)
+- What: `/campaigns/:id` page; "Add people" picker (active contacts only, Do Not Contact people disabled, search, pages of 10, selection kept across pages, up to 100 at a time); report of added, already linked and skipped with reasons; remove while the stage is New; completed campaign cannot take new people
+- Files: client/src/{api/{campaigns,outreach}.js,lib/campaignOptions.js,components/{ContactPicker,CampaignPeople}.jsx,pages/{CampaignPage,CampaignsPage}.jsx,App.jsx}
+- Tests: user reported everything worked
+- Commit: not recorded

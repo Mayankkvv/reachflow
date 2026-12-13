@@ -1,6 +1,6 @@
 # Architecture
 
-## Current (verified through Step 18)
+## Current (verified through Step 19; Step 20 issued, not yet verified)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes, contacts (with CSV import and Do Not Contact controls) and campaigns pages. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
@@ -13,7 +13,8 @@
 - Do Not Contact: keyed email fingerprints in `suppressions` (Step 14, verified); checked when adding, editing and importing contacts. Phase 6 must check it before every send.
 - MongoDB Atlas with `users`, `resumes`, `contacts`, `suppressions`, `campaigns` and `outreach`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
 - Auth: login sets a signed JWT in an httpOnly cookie; `requireAuth` checks the signature, that the user exists and `tokenVersion`; `csrf.js` guards state-changing requests.
-- No queue or integrations.
+- AI client (Step 20, issued, NOT yet verified by the user): `services/groq.service.js` calls Groq with plain `fetch`, strict JSON-schema output, retries only on 429, 5xx and network errors, and never logs prompts or the key. Unit tests use a fake `fetch`.
+- No queue, Gmail or Telegram integrations.
 
 ## Planned (NOT implemented)
 Modular monolith: one backend codebase, two processes (API and worker).

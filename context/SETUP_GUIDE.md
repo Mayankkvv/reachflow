@@ -30,6 +30,7 @@ npm may report blocked install scripts for argon2 and @parcel/watcher; both work
 Names live in `server/.env.example`. Real values only in `server/.env` (never committed).
 Current: NODE_ENV, PORT, MONGODB_URI, JWT_SECRET, SUPPRESSION_KEY (from Step 14; must differ from JWT_SECRET).
 Generate JWT_SECRET and SUPPRESSION_KEY (run twice, one value each): `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+Planned from Step 20 (optional, the app runs without them): GROQ_API_KEY (key from console.groq.com/keys, only in `server/.env`), GROQ_MODEL (default `openai/gpt-oss-120b`). Check the AI connection with `npm run ai:check` in `server/`.
 SUPPRESSION_KEY must be kept safe and never changed: it is what recognises everyone on the Do Not Contact list. Back it up somewhere private (not in the repo).
 
 ## MongoDB Atlas
