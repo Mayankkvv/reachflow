@@ -38,6 +38,19 @@ if (suppressionKey === jwtSecret) {
   fail('SUPPRESSION_KEY must be different from JWT_SECRET');
 }
 
+// The AI key is optional: without it the app runs, and AI features say they
+// are not set up. It is never printed or sent to the browser
+const groqApiKey = process.env.GROQ_API_KEY?.trim() || undefined;
+if (groqApiKey && (groqApiKey.length < 20 || /[\s<>]/.test(groqApiKey))) {
+  fail('GROQ_API_KEY looks wrong. Paste the whole key with no spaces, or leave it empty');
+}
+
+// Check the current list at https://console.groq.com/docs/models before changing it
+const groqModel = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b';
+if (!/^[\w./-]+$/.test(groqModel)) {
+  fail('GROQ_MODEL must be a model ID such as openai/gpt-oss-120b');
+}
+
 export const env = Object.freeze({
   nodeEnv,
   isProduction: nodeEnv === 'production',
@@ -45,4 +58,6 @@ export const env = Object.freeze({
   mongoUri,
   jwtSecret,
   suppressionKey,
+  groqApiKey,
+  groqModel,
 });
