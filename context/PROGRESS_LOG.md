@@ -121,3 +121,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: client/src/{api/{campaigns,outreach}.js,lib/campaignOptions.js,components/{ContactPicker,CampaignPeople}.jsx,pages/{CampaignPage,CampaignsPage}.jsx,App.jsx}
 - Tests: user reported everything worked
 - Commit: not recorded
+
+## 2026-12-13, Phase 5, Step 20: Groq setup
+- What: `GROQ_API_KEY` (optional) and `GROQ_MODEL` (default `openai/gpt-oss-120b`) settings; Groq client with strict JSON-schema answers, retries only for 429, 5xx and network errors, no prompt or key in logs; `npm run ai:check`
+- Files: server/{src/config/env.js,src/services/groq.service.js,scripts/check-groq.mjs,tests/groq.test.js,.env.example,package.json}
+- Tests: user reported the step done and committed (the `ai:check` output was not pasted into the chat)
+- Commit: not recorded
