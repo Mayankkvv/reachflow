@@ -1,5 +1,6 @@
-import { Trash2, UserPlus } from 'lucide-react'
+import { FileText, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { readApiError } from '../api/errors.js'
 import { listOutreach, unlinkContact } from '../api/outreach.js'
 import { OUTREACH_STAGE_LABELS } from '../lib/campaignOptions.js'
@@ -8,6 +9,9 @@ import ContactPicker from './ContactPicker.jsx'
 
 const control =
   'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-indigo-600'
+
+// The link to the draft page says what the person can do there
+const DRAFT_LINK_LABELS = { new: 'Write draft', drafted: 'Review draft', approved: 'View draft' }
 
 const SKIP_REASONS = {
   'not-found': 'could not be found',
@@ -182,6 +186,16 @@ export default function CampaignPeople({ campaign }) {
                       </p>
                     )}
                   </div>
+                  {contact && (
+                    <Link
+                      to={`/campaigns/${campaign.id}/people/${item.id}`}
+                      aria-label={`${DRAFT_LINK_LABELS[item.stage] ?? 'Open draft'} for ${contact.fullName}`}
+                      className="flex items-center gap-1 rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50"
+                    >
+                      <FileText className="size-4" aria-hidden="true" />
+                      {DRAFT_LINK_LABELS[item.stage] ?? 'Open'}
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => handleRemove(item)}

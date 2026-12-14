@@ -6,6 +6,7 @@ import Layout from './components/Layout.jsx'
 import { GuestRoute, ProtectedRoute } from './components/routeGuards.jsx'
 import ContactsPage from './pages/ContactsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import DraftPage from './pages/DraftPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ImportContactsPage from './pages/ImportContactsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="resumes" element={<ResumesPage />} />
           <Route path="campaigns" element={<CampaignsPage />} />
           <Route path="campaigns/:id" element={<CampaignPage />} />
+          <Route path="campaigns/:id/people/:outreachId" element={<DraftPage />} />
           {/* Both contact pages share the tabs above them */}
           <Route path="contacts" element={<ContactsTabs />}>
             <Route index element={<ContactsPage />} />

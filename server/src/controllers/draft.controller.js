@@ -8,9 +8,9 @@ export async function createOutreachDraft(req, res) {
 }
 
 export async function getOutreachDrafts(req, res) {
-  const drafts = await listDrafts(req.user.id, req.params.id, req.params.outreachId);
+  const { person, drafts } = await listDrafts(req.user.id, req.params.id, req.params.outreachId);
 
-  res.json({ success: true, data: { drafts } });
+  res.json({ success: true, data: { person, drafts } });
 }
 
 export async function updateOutreachDraft(req, res) {

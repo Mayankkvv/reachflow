@@ -147,7 +147,26 @@ export async function generateDraft(userId, campaignId, outreachId) {
   return toPublicDraft(draft);
 }
 
-// All versions for one person, newest first
+// Who the drafts are for, as the browser may see it
+function toPublicPerson(outreach, contact, doNotContact) {
+  return {
+    outreachId: outreach._id.toString(),
+    stage: outreach.stage,
+    contact: contact
+      ? {
+          id: contact._id.toString(),
+          fullName: contact.fullName,
+          company: contact.company,
+          jobTitle: contact.jobTitle,
+          relationshipType: contact.relationshipType,
+          status: contact.status,
+          doNotContact,
+        }
+      : null,
+  };
+}
+
+// All versions for one person, newest first, and who that person is
 export async function listDrafts(userId, campaignId, outreachId) {
   const campaign = await findCampaign(userId, campaignId);
   const outreach = await findOutreach(userId, campaign, outreachId);
@@ -156,25 +175,28 @@ export async function listDrafts(userId, campaignId, outreachId) {
     .sort({ version: -1 })
     .limit(50);
 
-  // Is an approval still valid? Only the newest version can be, and only while
-  // the recipient's email, the text and the campaign's resume are unchanged
-  const contact = drafts.some((draft) => draft.status === 'approved')
-    ? await Contact.findOne({ _id: outreach.contact, user: userId })
-    : null;
+  // The contact is needed for the person's details, and to check approvals:
+  // an approval is only valid while the recipient's email, the text and the
+  // campaign's resume are unchanged, and only for the newest version
+  const contact = await Contact.findOne({ _id: outreach.contact, user: userId });
+  const doNotContact = contact ? await isSuppressed(userId, contact.email) : false;
   const newest = drafts[0]?.version;
 
-  return drafts.map((draft) =>
-    toPublicDraft(draft, {
-      approvalCurrent:
-        Boolean(contact) &&
-        draft.version === newest &&
-        draft.approval?.hash ===
-          approvalHash({
-            email: contact.email,
-            subject: draft.subject,
-            body: draft.body,
-            resumeId: campaign.resume,
-          }),
-    })
-  );
+  return {
+    person: toPublicPerson(outreach, contact, doNotContact),
+    drafts: drafts.map((draft) =>
+      toPublicDraft(draft, {
+        approvalCurrent:
+          Boolean(contact) &&
+          draft.version === newest &&
+          draft.approval?.hash ===
+            approvalHash({
+              email: contact.email,
+              subject: draft.subject,
+              body: draft.body,
+              resumeId: campaign.resume,
+            }),
+      })
+    ),
+  };
 }
