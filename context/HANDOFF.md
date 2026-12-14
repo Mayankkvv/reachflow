@@ -1,4 +1,4 @@
-# Handoff (2026-12-13)
+# Handoff (2026-12-14)
 
 **ReachFlow:** AI referral and outreach CRM for job seekers. Every email and follow-up needs explicit user approval; AI never invents facts.
 
@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 5, AI drafts. **Last verified step:** 21 (AI drafts). **Current step:** 22 (review and approval API, issued, awaiting results).
-**Next after confirmation:** Step 23, draft review screen (client). Groq model facts: D-024. How drafts are made safe and approved: D-007, D-027 to D-030.
+**Phase:** 5, AI drafts. **Last verified step:** 22 (draft review and approval API). **Current step:** 23 (draft review screen, client; issued, awaiting results).
+**Next after confirmation:** Phase 6, Gmail (Phase 5 is complete once Step 23 is verified). Draft safety and approval: D-007, D-027 to D-030, D-031.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.
@@ -15,7 +15,7 @@
 - Complete files, Windows PowerShell, npm, no TypeScript, WSL or Docker.
 - Check official docs for changing APIs. Never ask for secrets.
 
-**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-008 and D-017 still proposals; D-020 to D-023 accepted; D-024 to D-028 accepted, D-029 and D-030 proposed; D-007 is implemented in Step 22 and accepted once verified).
+**Key decisions:** modular monolith; polling before push; see DECISIONS.md (D-003 cookie login and D-004 resumes in MongoDB accepted; D-005 to D-008 and D-017 still proposals; D-020 to D-023 accepted; D-024 to D-030 accepted, D-007 accepted (Step 22 verified); D-031 proposed).
 **Blockers:** none. **Risks:** KNOWN_ISSUES.md.
 
 **Commands:** `npm run dev` in `server/` and in `client/`; `npm test` in `server/`.

@@ -110,11 +110,11 @@ Files: `services/outreach.service.js`, `controllers/outreach.controller.js`, `va
 | Endpoint | Success | Errors |
 |---|---|---|
 | POST /api/campaigns/:id/outreach/:outreachId/drafts (no body; writes the next version with the AI; limited to 30 per user per 15 minutes) | 201 `data.draft`: `id`, `outreachId`, `version`, `status` (`drafted`), `source`, `subject`, `body`, `createdAt`, `ai` (`model`, `personalizationReason`, `factsUsed` `[{id,text}]`, `missingInfo`, `unsupportedClaims`, `warnings`) | 401, 403, 404, 409 (campaign not active, person past drafting, contact archived or on Do Not Contact, profile not saved, a draft was just created), 429 (our limit or Groq's), 502 (AI unusable or unreachable), 503 (no `GROQ_API_KEY`) |
-| GET /api/campaigns/:id/outreach/:outreachId/drafts | 200 `data.drafts`, newest version first (at most 50) | 401, 404 |
+| GET /api/campaigns/:id/outreach/:outreachId/drafts | 200 `data.drafts` (newest version first, at most 50) and, since Step 23, `data.person`: `outreachId`, `stage`, `contact` (`id`, `fullName`, `company`, `jobTitle`, `relationshipType`, `status`, `doNotContact`) or `null` when the contact was deleted; never the email address or notes | 401, 404 |
 
 Files: `routes/campaign.routes.js`, `controllers/draft.controller.js`, `services/{draft,draftPrompt}.js`, `validators/aiDraft.validator.js`. Deleting a contact or campaign also deletes its drafts.
 
-### Draft review (Step 22, issued, NOT yet verified by the user; only the newest version can be changed; the campaign must be active)
+### Draft review (Step 22, verified; only the newest version can be changed; the campaign must be active)
 | Endpoint | Success | Errors |
 |---|---|---|
 | PUT /api/campaigns/:id/outreach/:outreachId/drafts/:draftId, body `{ subject, body }` (saves a NEW version, `source: "user"`, `basedOnVersion`; an approved person goes back to `drafted`) | 201 `data.draft` | 400 (also for extra fields), 401, 403, 404, 409 (nothing changed, older version, campaign not active, person past drafting) |

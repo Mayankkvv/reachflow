@@ -134,3 +134,11 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Issue met: the outreach ID belonged to another campaign (404 Outreach not found); fixed by linking the contact to the right campaign. The campaign's company field held a web address, so it was corrected
 - Tests: user reported the step done and pushed (the draft text was not pasted into the chat)
 - Commit: not recorded
+
+## 2026-12-14, Phase 5, Step 22: draft review and approval API
+- What: edit a draft (saves a new `user` version), statuses drafted -> under-review -> approved and approved -> under-review (withdraw), each as one atomic update from the expected status; approval fingerprint (SHA-256 of recipient, subject, text, resume); placeholder text can never be approved; warnings and unsupported claims need `acknowledgeWarnings: true`; Do Not Contact and archived contacts block approval; stage moves drafted <-> approved
+- Files: server/{src/models/Draft.js,src/utils/approvalHash.js,src/validators/{aiDraft,draft}.validator.js,src/services/{draft,draftReview}.service.js,src/controllers/draft.controller.js,src/routes/campaign.routes.js,tests/draftReview.test.js}
+- Issue met: `npm test` showed 16 failures (404 on the new routes) because `campaign.routes.js` was still the Step 21 version; after replacing it the step worked
+- Tests: user reported the step done and pushed (Postman output was not pasted into the chat)
+- Commit: not recorded
+
