@@ -87,7 +87,7 @@ The table below includes later additions to User.
 | Collection | Holds | References | Planned unique index |
 |---|---|---|---|
 | User | account, password hash, master profile, encrypted integrations | | email |
-| Draft (Step 21, issued, not yet verified; approval hash comes in the review step) | user, outreach, campaign, contact, version, status (`drafted`, `under-review`, `approved`, `scheduled`, `sent`, `skipped`; only `drafted` is used so far), source (`ai` or `user`), subject, body, `ai` record (model, promptVersion, personalizationReason, factsUsed with text, missingInfo, unsupportedClaims, warnings, token usage) | Outreach | user + outreach + version |
+| Draft (Step 21 verified; Step 22 fields `basedOnVersion`, `warnings`, `approval {hash, approvedAt, acknowledgedWarnings}`, `statusHistory` issued, not yet verified; the text of a version is never changed) | user, outreach, campaign, contact, version, status (`drafted`, `under-review`, `approved`, `scheduled`, `sent`, `skipped`; only `drafted` is used so far), source (`ai` or `user`), subject, body, `ai` record (model, promptVersion, personalizationReason, factsUsed with text, missingInfo, unsupportedClaims, warnings, token usage) | Outreach | user + outreach + version |
 | Message | one send attempt: state, Gmail ids | Outreach, Draft | draftId |
 | FollowUp | sequence, dueAt, status | Outreach, Draft | outreachId + sequence |
 | EmailEvent | replies, bounces | Outreach, Message | userId + gmailMessageId |

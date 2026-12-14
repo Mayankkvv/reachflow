@@ -1,6 +1,6 @@
 # Architecture
 
-## Current (verified through Step 20; Step 21 issued, not yet verified)
+## Current (verified through Step 21; Step 22 issued, not yet verified)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes, contacts (with CSV import and Do Not Contact controls) and campaigns pages. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
@@ -14,7 +14,8 @@
 - MongoDB Atlas with `users`, `resumes`, `contacts`, `suppressions`, `campaigns` and `outreach`. Tests in `server/tests/` (Jest + Supertest, database calls stubbed).
 - Auth: login sets a signed JWT in an httpOnly cookie; `requireAuth` checks the signature, that the user exists and `tokenVersion`; `csrf.js` guards state-changing requests.
 - AI client (Step 20, verified): `services/groq.service.js` calls Groq with plain `fetch`, strict JSON-schema output, retries only on 429, 5xx and network errors, and never logs prompts or the key. Unit tests use a fake `fetch`.
-- Drafts (Step 21, issued, NOT yet verified by the user): `services/draftPrompt.js` turns the profile, contact and campaign into numbered facts (no email address, notes and job description marked untrusted, sent as JSON in the user message); `services/draft.service.js` calls the AI, `validators/aiDraft.validator.js` checks the answer with Zod, rejects cited facts that do not exist and adds warnings (placeholders, links not in trusted facts, email addresses); each result is a new `Draft` version. Nothing is sent.
+- Drafts (Step 21, verified): `services/draftPrompt.js` turns the profile, contact and campaign into numbered facts (no email address, notes and job description marked untrusted, sent as JSON in the user message); `services/draft.service.js` calls the AI, `validators/aiDraft.validator.js` checks the answer with Zod, rejects cited facts that do not exist and adds warnings (placeholders, links not in trusted facts, email addresses); each result is a new `Draft` version. Nothing is sent.
+- Review and approval (Step 22, issued, NOT yet verified by the user): `services/draftReview.service.js`. Editing creates a new `user` version (the old text is never changed). Statuses move only drafted -> under-review -> approved (and approved -> under-review to withdraw), each as one atomic update that only works from the expected status. Approving stores a SHA-256 fingerprint (`utils/approvalHash.js`) of recipient, subject, text and resume. Text with placeholders can never be approved; warnings and unsupported claims need the user's confirmation; Do Not Contact and archived contacts block approval. Only the newest version can be changed.
 - No queue, Gmail or Telegram integrations.
 
 ## Planned (NOT implemented)

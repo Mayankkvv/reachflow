@@ -106,13 +106,21 @@ Files: `routes/campaign.routes.js`, `controllers/campaign.controller.js`, `servi
 Also: `DELETE /api/contacts/:id` and `DELETE /api/campaigns/:id` delete the matching outreach records. Campaigns also have `jobId`.
 Files: `services/outreach.service.js`, `controllers/outreach.controller.js`, `validators/outreach.validator.js`
 
-### Drafts (Step 21, issued, NOT yet verified by the user; session cookie required; POST also needs the client header)
+### Drafts (Step 21, verified; session cookie required; POST and PUT also need the client header)
 | Endpoint | Success | Errors |
 |---|---|---|
 | POST /api/campaigns/:id/outreach/:outreachId/drafts (no body; writes the next version with the AI; limited to 30 per user per 15 minutes) | 201 `data.draft`: `id`, `outreachId`, `version`, `status` (`drafted`), `source`, `subject`, `body`, `createdAt`, `ai` (`model`, `personalizationReason`, `factsUsed` `[{id,text}]`, `missingInfo`, `unsupportedClaims`, `warnings`) | 401, 403, 404, 409 (campaign not active, person past drafting, contact archived or on Do Not Contact, profile not saved, a draft was just created), 429 (our limit or Groq's), 502 (AI unusable or unreachable), 503 (no `GROQ_API_KEY`) |
 | GET /api/campaigns/:id/outreach/:outreachId/drafts | 200 `data.drafts`, newest version first (at most 50) | 401, 404 |
 
 Files: `routes/campaign.routes.js`, `controllers/draft.controller.js`, `services/{draft,draftPrompt}.js`, `validators/aiDraft.validator.js`. Deleting a contact or campaign also deletes its drafts.
+
+### Draft review (Step 22, issued, NOT yet verified by the user; only the newest version can be changed; the campaign must be active)
+| Endpoint | Success | Errors |
+|---|---|---|
+| PUT /api/campaigns/:id/outreach/:outreachId/drafts/:draftId, body `{ subject, body }` (saves a NEW version, `source: "user"`, `basedOnVersion`; an approved person goes back to `drafted`) | 201 `data.draft` | 400 (also for extra fields), 401, 403, 404, 409 (nothing changed, older version, campaign not active, person past drafting) |
+| POST /api/campaigns/:id/outreach/:outreachId/drafts/:draftId/status, body `{ status: "under-review" \| "approved", acknowledgeWarnings?: boolean }` | 200 `data.draft` | 400, 401, 403, 404, 409 |
+
+Rules: `drafted` to `under-review` to `approved` only; `approved` to `under-review` withdraws the approval. Approving needs: draft under review, outreach stage `drafted`, contact active and not on Do Not Contact, no placeholder text (never allowed), and `acknowledgeWarnings: true` when there are warnings or unsupported claims (the 409 lists them in `errors`). Draft fields added: `basedOnVersion`, `warnings`, `history` (`[{status, at}]`), `approval` (`null` or `{ approvedAt, acknowledgedWarnings, current }`; `current` is true only for the newest version while the recipient email, text and campaign resume are unchanged). The fingerprint is never sent to the browser.
 
 ## Response format
 `{ success, message?, data? }`

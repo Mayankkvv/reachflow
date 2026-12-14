@@ -127,3 +127,10 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Files: server/{src/config/env.js,src/services/groq.service.js,scripts/check-groq.mjs,tests/groq.test.js,.env.example,package.json}
 - Tests: user reported the step done and committed (the `ai:check` output was not pasted into the chat)
 - Commit: not recorded
+
+## 2026-12-13, Phase 5, Step 21: AI drafts
+- What: `Draft` model (a new version for every generated or edited text); fact list built from the profile, contact and campaign (no email address; notes and job description marked untrusted and sent as JSON data); AI answer checked with Zod, cited fact ids verified, warnings for placeholders, unknown links and email addresses; write and list drafts API; drafts deleted with their contact or campaign; per-user limit of 30 drafts per 15 minutes
+- Files: server/{src/models/Draft.js,src/validators/aiDraft.validator.js,src/services/{draftPrompt,draft,groq,campaign,contact}.service.js,src/controllers/draft.controller.js,src/routes/campaign.routes.js,src/middleware/rateLimit.js,tests/{setup,draftPrompt,draft}.test.js}
+- Issue met: the outreach ID belonged to another campaign (404 Outreach not found); fixed by linking the contact to the right campaign. The campaign's company field held a web address, so it was corrected
+- Tests: user reported the step done and pushed (the draft text was not pasted into the chat)
+- Commit: not recorded
