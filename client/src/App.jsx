@@ -7,6 +7,7 @@ import { GuestRoute, ProtectedRoute } from './components/routeGuards.jsx'
 import ContactsPage from './pages/ContactsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import DraftPage from './pages/DraftPage.jsx'
+import GmailPage from './pages/GmailPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import ImportContactsPage from './pages/ImportContactsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="resumes" element={<ResumesPage />} />
+          <Route path="gmail" element={<GmailPage />} />
           <Route path="campaigns" element={<CampaignsPage />} />
           <Route path="campaigns/:id" element={<CampaignPage />} />
           <Route path="campaigns/:id/people/:outreachId" element={<DraftPage />} />

@@ -5,6 +5,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
 import campaignRoutes from './routes/campaign.routes.js';
 import contactRoutes from './routes/contact.routes.js';
+import gmailRoutes from './routes/gmail.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import profileRoutes from './routes/profile.routes.js';
 import resumeRoutes from './routes/resume.routes.js';
@@ -28,6 +29,7 @@ app.use('/api/resumes', resumeRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/campaigns', campaignRoutes);
 app.use('/api/suppressions', suppressionRoutes);
+app.use('/api/gmail', gmailRoutes);
 
 // These two must stay last
 app.use(notFound);

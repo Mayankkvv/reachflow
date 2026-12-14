@@ -8,6 +8,13 @@ process.env.SUPPRESSION_KEY = 'test-only-suppression-key-that-is-long-enough';
 // A fake key. Tests replace fetch, so nothing is ever sent to Groq
 process.env.GROQ_API_KEY = 'test-only-groq-key-not-a-real-key';
 
+// Fake Google settings. Tests replace fetch, so nothing is ever sent to Google
+process.env.GOOGLE_CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
+process.env.GOOGLE_CLIENT_SECRET = 'test-only-google-secret';
+process.env.GOOGLE_REDIRECT_URI = 'http://localhost:5173/api/gmail/callback';
+// 32 bytes in base64, for tests only
+process.env.TOKEN_ENCRYPTION_KEY = 'dGVzdC1vbmx5LWtleS10aGlydHktdHdvLWJ5dGVzISE=';
+
 // Tests never use a real database. Deleting a campaign or contact also deletes
 // its drafts, so by default that call does nothing. tests/draft.test.js
 // replaces it with a spy to check that it really happens

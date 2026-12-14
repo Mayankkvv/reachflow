@@ -24,3 +24,6 @@ export const importLimiter = createLimiter({ limit: 30 });
 // Every draft costs AI usage, so each logged-in user gets a limit of their own.
 // (Counting by IP address would make people on the same network share one limit)
 export const aiLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
+
+// Connecting, checking and disconnecting Gmail: a limit for each logged-in user
+export const gmailLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
