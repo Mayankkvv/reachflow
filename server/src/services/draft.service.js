@@ -4,6 +4,7 @@ import { Contact } from '../models/Contact.js';
 import { Draft } from '../models/Draft.js';
 import { Outreach } from '../models/Outreach.js';
 import { AppError } from '../utils/AppError.js';
+import { approvalHash } from '../utils/approvalHash.js';
 import { AI_DRAFT_JSON_SCHEMA, checkAiDraft } from '../validators/aiDraft.validator.js';
 import { findCampaign } from './campaign.service.js';
 import { PROMPT_VERSION, SYSTEM_PROMPT, buildFacts, buildUserMessage } from './draftPrompt.js';
@@ -13,17 +14,30 @@ import { isSuppressed } from './suppression.service.js';
 
 const outreachNotFound = () => new AppError(404, 'Outreach not found');
 
-// What the browser is allowed to see about a draft
-function toPublicDraft(draft) {
+// What the browser is allowed to see about a draft.
+// approvalCurrent: the approval still matches the current recipient, text and resume
+export function toPublicDraft(draft, { approvalCurrent = false } = {}) {
   return {
     id: draft._id.toString(),
     outreachId: draft.outreach.toString(),
     version: draft.version,
     status: draft.status,
     source: draft.source,
+    basedOnVersion: draft.basedOnVersion ?? null,
     subject: draft.subject,
     body: draft.body,
+    // Older drafts kept their warnings inside "ai"
+    warnings: [...(draft.warnings ?? draft.ai?.warnings ?? [])],
     createdAt: draft.createdAt,
+    // The approval fingerprint (hash) stays on the server
+    approval: draft.approval?.hash
+      ? {
+          approvedAt: draft.approval.approvedAt,
+          acknowledgedWarnings: draft.approval.acknowledgedWarnings,
+          current: approvalCurrent,
+        }
+      : null,
+    history: (draft.statusHistory ?? []).map(({ status, at }) => ({ status, at })),
     ai: draft.ai && {
       model: draft.ai.model,
       personalizationReason: draft.ai.personalizationReason,
@@ -36,7 +50,7 @@ function toPublicDraft(draft) {
 }
 
 // The outreach must belong to this user AND to this campaign
-async function findOutreach(userId, campaign, outreachId) {
+export async function findOutreach(userId, campaign, outreachId) {
   if (!mongoose.isValidObjectId(outreachId)) throw outreachNotFound();
 
   const outreach = await Outreach.findOne({ _id: outreachId, user: userId, campaign: campaign._id });
@@ -103,6 +117,8 @@ export async function generateDraft(userId, campaignId, outreachId) {
       source: 'ai',
       subject: checked.subject,
       body: checked.body,
+      warnings: checked.warnings,
+      statusHistory: [{ status: 'drafted', at: new Date() }],
       ai: {
         model: result.model ?? env.groqModel,
         promptVersion: PROMPT_VERSION,
@@ -140,5 +156,25 @@ export async function listDrafts(userId, campaignId, outreachId) {
     .sort({ version: -1 })
     .limit(50);
 
-  return drafts.map(toPublicDraft);
+  // Is an approval still valid? Only the newest version can be, and only while
+  // the recipient's email, the text and the campaign's resume are unchanged
+  const contact = drafts.some((draft) => draft.status === 'approved')
+    ? await Contact.findOne({ _id: outreach.contact, user: userId })
+    : null;
+  const newest = drafts[0]?.version;
+
+  return drafts.map((draft) =>
+    toPublicDraft(draft, {
+      approvalCurrent:
+        Boolean(contact) &&
+        draft.version === newest &&
+        draft.approval?.hash ===
+          approvalHash({
+            email: contact.email,
+            subject: draft.subject,
+            body: draft.body,
+            resumeId: campaign.resume,
+          }),
+    })
+  );
 }

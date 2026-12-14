@@ -64,7 +64,42 @@ export function findEmails(text) {
   return text.match(EMAIL) ?? [];
 }
 
+export function hasPlaceholder(text) {
+  return PLACEHOLDER.test(text);
+}
+
 const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+// Checks any draft text (written by the AI or by the user) against the facts.
+// Returns a list of warnings. An empty list means nothing suspicious was found
+export function checkDraftText(subject, body, facts) {
+  const warnings = [];
+  const text = `${subject}\n${body}`;
+
+  if (hasPlaceholder(text)) {
+    warnings.push('The draft contains placeholder text that must be replaced before sending');
+  }
+
+  // Only links that appear in the sender's own (trusted) facts are allowed.
+  // Notes and job descriptions are untrusted, so a link planted there does not count
+  const allowed = new Set(facts.filter((fact) => !fact.untrusted).flatMap((fact) => findLinks(fact.text)));
+  const strange = [...new Set(findLinks(text))].filter((link) => !allowed.has(link));
+  if (strange.length > 0) {
+    warnings.push(`The draft contains a link that is not in your profile or campaign: ${clip(strange.join(', '), 150)}`);
+  }
+
+  // We never give the AI any email address, so any address in the text is suspicious
+  if (findEmails(text).length > 0) {
+    warnings.push('The draft contains an email address that was not provided');
+  }
+
+  const words = body.split(/\s+/).length;
+  if (words > 250) {
+    warnings.push(`The email is long (${words} words). Consider shortening it`);
+  }
+
+  return warnings;
+}
 
 // Turns the raw AI answer into a safe draft, or throws.
 //   facts: the list the AI was given. Trusted facts decide which links are allowed
@@ -88,33 +123,9 @@ export function checkAiDraft(raw, facts) {
     throw new AppError(502, 'The AI did not write a usable draft. Try again');
   }
 
-  const warnings = [];
-  const text = `${draft.subject}\n${draft.body}`;
-
-  if (PLACEHOLDER.test(text)) {
-    warnings.push('The draft contains placeholder text that must be replaced before sending');
-  }
-
-  // Only links that appear in the sender's own (trusted) facts are allowed.
-  // Notes and job descriptions are untrusted, so a link planted there does not count
-  const allowed = new Set(facts.filter((fact) => !fact.untrusted).flatMap((fact) => findLinks(fact.text)));
-  const strange = [...new Set(findLinks(text))].filter((link) => !allowed.has(link));
-  if (strange.length > 0) {
-    warnings.push(`The draft contains a link that is not in your profile or campaign: ${clip(strange.join(', '), 150)}`);
-  }
-
-  // We never give the AI any email address, so any address in the text is suspicious
-  if (findEmails(text).length > 0) {
-    warnings.push('The draft contains an email address that was not provided');
-  }
-
+  const warnings = checkDraftText(draft.subject, draft.body, facts);
   if (cited.length === 0) {
     warnings.push('The AI did not name any facts it used, so the personalization cannot be checked');
-  }
-
-  const words = draft.body.split(/\s+/).length;
-  if (words > 250) {
-    warnings.push(`The email is long (${words} words). Consider shortening it`);
   }
 
   return {

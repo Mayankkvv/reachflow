@@ -37,7 +37,18 @@ const aiSchema = new mongoose.Schema(
   { _id: false }
 );
 
-// Each generated or edited text is a new version. Old versions are never changed
+const approvalSchema = new mongoose.Schema(
+  {
+    hash: { type: String, required: true, maxlength: 64 },
+    approvedAt: { type: Date, required: true },
+    // True when the draft had warnings or unsupported claims and the user confirmed them
+    acknowledgedWarnings: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+// Each generated or edited text is a new version. The text of a version is never
+// changed; only its status and approval are
 const draftSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -50,6 +61,16 @@ const draftSchema = new mongoose.Schema(
     source: { type: String, enum: DRAFT_SOURCES, default: 'ai' },
     subject: { type: String, required: true, trim: true, maxlength: 150 },
     body: { type: String, required: true, trim: true, maxlength: 5000 },
+    // For a version written by the user: the version it was edited from
+    basedOnVersion: { type: Number, min: 1 },
+    // Problems our checks found in THIS exact text. Left unset on older drafts,
+    // which kept them inside "ai" (see toPublicDraft)
+    warnings: { type: [{ type: String, maxlength: 300 }], default: undefined },
+    // Only set while the draft is approved. "hash" fingerprints exactly what was
+    // approved (recipient, subject, text and resume). Phase 6 compares it before sending
+    approval: { type: approvalSchema },
+    // Every status this version has had, oldest first. Only ever added to
+    statusHistory: [{ _id: false, status: { type: String, enum: DRAFT_STATUSES }, at: Date }],
     ai: aiSchema,
   },
   { timestamps: true }

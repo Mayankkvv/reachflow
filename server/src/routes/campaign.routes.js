@@ -6,7 +6,12 @@ import {
   getMyCampaign,
   getMyCampaigns,
 } from '../controllers/campaign.controller.js';
-import { createOutreachDraft, getOutreachDrafts } from '../controllers/draft.controller.js';
+import {
+  createOutreachDraft,
+  getOutreachDrafts,
+  setOutreachDraftStatus,
+  updateOutreachDraft,
+} from '../controllers/draft.controller.js';
 import {
   getCampaignOutreach,
   linkContactsToCampaign,
@@ -16,6 +21,7 @@ import { aiLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate, validateQuery } from '../middleware/validate.js';
 import { campaignQuerySchema, campaignSchema } from '../validators/campaign.validator.js';
+import { draftStatusSchema, editDraftSchema } from '../validators/draft.validator.js';
 import { linkSchema, outreachQuerySchema } from '../validators/outreach.validator.js';
 
 const router = Router();
@@ -33,8 +39,16 @@ router.get('/:id/outreach', validateQuery(outreachQuerySchema), getCampaignOutre
 router.post('/:id/outreach', validate(linkSchema), linkContactsToCampaign);
 router.delete('/:id/outreach/:outreachId', removeContactFromCampaign);
 
-// AI drafts for one person in the campaign. Writing a draft never sends anything
+// Drafts for one person in the campaign. Nothing here ever sends an email
 router.get('/:id/outreach/:outreachId/drafts', getOutreachDrafts);
 router.post('/:id/outreach/:outreachId/drafts', aiLimiter, createOutreachDraft);
+
+// Review: editing makes a NEW version; the status route is how a draft is approved
+router.put('/:id/outreach/:outreachId/drafts/:draftId', validate(editDraftSchema), updateOutreachDraft);
+router.post(
+  '/:id/outreach/:outreachId/drafts/:draftId/status',
+  validate(draftStatusSchema),
+  setOutreachDraftStatus
+);
 
 export default router;
