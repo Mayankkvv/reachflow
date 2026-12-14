@@ -122,8 +122,19 @@ Files: `routes/campaign.routes.js`, `controllers/draft.controller.js`, `services
 
 Rules: `drafted` to `under-review` to `approved` only; `approved` to `under-review` withdraws the approval. Approving needs: draft under review, outreach stage `drafted`, contact active and not on Do Not Contact, no placeholder text (never allowed), and `acknowledgeWarnings: true` when there are warnings or unsupported claims (the 409 lists them in `errors`). Draft fields added: `basedOnVersion`, `warnings`, `history` (`[{status, at}]`), `approval` (`null` or `{ approvedAt, acknowledgedWarnings, current }`; `current` is true only for the newest version while the recipient email, text and campaign resume are unchanged). The fingerprint is never sent to the browser.
 
+### Gmail connection (Step 24, issued, NOT yet verified; login cookie required; POST and DELETE also need the client header)
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/gmail | 200 `data.configured` (are the Google settings present) and `data.account`: `null` or `{ email, status` (`connected` or `needs-reconnect`)`, canSend, connectedAt, lastCheckedAt }`. Never any token | 401 |
+| POST /api/gmail/connect | 200 `data.url` (the Google consent address) and sets the private `rf_gmail_state` cookie | 401, 403, 503 (not set up) |
+| GET /api/gmail/callback?code&state (Google sends the browser here; not called by the app) | 302 to `/gmail?result=` with `connected`, `denied`, `state`, `scope`, `no-refresh`, `failed` or `login` | none: always a redirect |
+| POST /api/gmail/check (asks Google for a fresh access token; sends nothing) | 200 message | 401, 403, 409 (not connected, access ended, token unreadable), 502, 503 |
+| DELETE /api/gmail (cancels the permission at Google, best effort, and deletes the saved token) | 200 message (says if Google could not be told) | 401, 403, 404 |
+
+Limit: 30 requests per user per 15 minutes (not on the callback). Files: `routes/gmail.routes.js`, `controllers/gmail.controller.js`, `services/{google,gmail}.service.js`, `utils/tokenCrypto.js`, `models/GmailAccount.js`.
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-/api/gmail, /api/followups, /api/analytics
+Gmail sending, /api/followups, /api/analytics

@@ -88,6 +88,7 @@ The table below includes later additions to User.
 |---|---|---|---|
 | User | account, password hash, master profile, encrypted integrations | | email |
 | Draft (Steps 21 and 22 verified, including `basedOnVersion`, `warnings`, `approval {hash, approvedAt, acknowledgedWarnings}`, `statusHistory`; the text of a version is never changed) | user, outreach, campaign, contact, version, status (`drafted`, `under-review`, `approved`, `scheduled`, `sent`, `skipped`; only `drafted` is used so far), source (`ai` or `user`), subject, body, `ai` record (model, promptVersion, personalizationReason, factsUsed with text, missingInfo, unsupportedClaims, warnings, token usage) | Outreach | user + outreach + version |
+| GmailAccount (Step 24, issued, not yet verified) | the connected Gmail address: user (unique), googleSub, email, `encryptedRefreshToken` (AES-256-GCM, `select:false`), scopes, status (`connected`, `needs-reconnect`), connectedAt, lastCheckedAt | User | user |
 | Message | one send attempt: state, Gmail ids | Outreach, Draft | draftId |
 | FollowUp | sequence, dueAt, status | Outreach, Draft | outreachId + sequence |
 | EmailEvent | replies, bounces | Outreach, Message | userId + gmailMessageId |

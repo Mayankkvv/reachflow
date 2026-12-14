@@ -142,3 +142,9 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported the step done and pushed (Postman output was not pasted into the chat)
 - Commit: not recorded
 
+## 2026-12-14, Phase 5, Step 23: draft review screen (Phase 5 complete)
+- What: page `/campaigns/:id/people/:outreachId` to write a draft with the AI, read it (facts used, warnings), edit as a new version, start review, approve (warnings need a ticked box; placeholder text blocks approval), withdraw approval, see older versions; link per person on the campaign page. The drafts list now also returns `person` (name, role, stage, Do Not Contact flag; no email or notes)
+- Files: server/{src/services/draft.service.js,src/controllers/draft.controller.js,tests/draftPerson.test.js}; client/src/{api/drafts.js,lib/draftOptions.js,components/{DraftView,DraftEditor,ApprovePanel,DraftVersions,CampaignPeople}.jsx,pages/DraftPage.jsx,App.jsx}
+- Tests: user reported everything works
+- Commit: not recorded
+
