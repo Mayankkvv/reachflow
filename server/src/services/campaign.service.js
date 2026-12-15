@@ -1,11 +1,12 @@
-import mongoose from 'mongoose';
-import { Campaign } from '../models/Campaign.js';
-import { Draft } from '../models/Draft.js';
-import { Outreach } from '../models/Outreach.js';
-import { Resume } from '../models/Resume.js';
-import { AppError } from '../utils/AppError.js';
+import mongoose from "mongoose";
+import { Campaign } from "../models/Campaign.js";
+import { Draft } from "../models/Draft.js";
+import { Message } from "../models/Message.js";
+import { Outreach } from "../models/Outreach.js";
+import { Resume } from "../models/Resume.js";
+import { AppError } from "../utils/AppError.js";
 
-const notFound = () => new AppError(404, 'Campaign not found');
+const notFound = () => new AppError(404, "Campaign not found");
 
 // What the browser is allowed to see. "resume" is only the ID and the name
 function toPublicCampaign(campaign, resume) {
@@ -20,7 +21,9 @@ function toPublicCampaign(campaign, resume) {
     jobDescription: campaign.jobDescription,
     notes: campaign.notes,
     status: campaign.status,
-    resume: resume ? { id: resume._id.toString(), fileName: resume.fileName } : null,
+    resume: resume
+      ? { id: resume._id.toString(), fileName: resume.fileName }
+      : null,
     createdAt: campaign.createdAt,
     updatedAt: campaign.updatedAt,
   };
@@ -42,24 +45,35 @@ export async function findCampaign(userId, campaignId) {
 async function findOwnedResume(userId, resumeId) {
   if (!resumeId) return null;
 
-  const resume = await Resume.findOne({ _id: resumeId, user: userId }).select('fileName');
+  const resume = await Resume.findOne({ _id: resumeId, user: userId }).select(
+    "fileName",
+  );
   if (!resume) {
-    const message = 'Choose one of your own resumes';
-    throw new AppError(400, message, [{ field: 'resumeId', message }]);
+    const message = "Choose one of your own resumes";
+    throw new AppError(400, message, [{ field: "resumeId", message }]);
   }
   return resume;
 }
 
 // One database question for the whole page, not one per campaign
 async function withResumes(userId, campaigns) {
-  const ids = [...new Set(campaigns.filter((c) => c.resume).map((c) => c.resume.toString()))];
+  const ids = [
+    ...new Set(
+      campaigns.filter((c) => c.resume).map((c) => c.resume.toString()),
+    ),
+  ];
   const resumes = ids.length
-    ? await Resume.find({ _id: { $in: ids }, user: userId }).select('fileName')
+    ? await Resume.find({ _id: { $in: ids }, user: userId }).select("fileName")
     : [];
-  const byId = new Map(resumes.map((resume) => [resume._id.toString(), resume]));
+  const byId = new Map(
+    resumes.map((resume) => [resume._id.toString(), resume]),
+  );
 
   return campaigns.map((campaign) =>
-    toPublicCampaign(campaign, campaign.resume ? byId.get(campaign.resume.toString()) : null)
+    toPublicCampaign(
+      campaign,
+      campaign.resume ? byId.get(campaign.resume.toString()) : null,
+    ),
   );
 }
 
@@ -85,7 +99,11 @@ export async function createCampaign(userId, { resumeId, ...data }) {
   const resume = await findOwnedResume(userId, resumeId);
 
   // user is set last, so the request body can never choose the owner
-  const campaign = await Campaign.create({ ...data, resume: resume?._id ?? null, user: userId });
+  const campaign = await Campaign.create({
+    ...data,
+    resume: resume?._id ?? null,
+    user: userId,
+  });
   return toPublicCampaign(campaign, resume);
 }
 
@@ -95,7 +113,11 @@ export async function getCampaign(userId, campaignId) {
 }
 
 // Replaces the whole campaign. A missing resumeId clears the resume
-export async function updateCampaign(userId, campaignId, { resumeId, ...data }) {
+export async function updateCampaign(
+  userId,
+  campaignId,
+  { resumeId, ...data },
+) {
   const campaign = await findCampaign(userId, campaignId);
   const resume = await findOwnedResume(userId, resumeId);
 
@@ -104,12 +126,12 @@ export async function updateCampaign(userId, campaignId, { resumeId, ...data }) 
   return toPublicCampaign(campaign, resume);
 }
 
-// The campaign's outreach records and drafts go with it. Later phases must also
-// delete their messages here
+// The campaign's outreach records, drafts and sent-message records go with it
 export async function removeCampaign(userId, campaignId) {
   const campaign = await Campaign.findOneAndDelete(ownedBy(userId, campaignId));
   if (!campaign) throw notFound();
 
   await Outreach.deleteMany({ user: userId, campaign: campaign._id });
   await Draft.deleteMany({ user: userId, campaign: campaign._id });
+  await Message.deleteMany({ user: userId, campaign: campaign._id });
 }

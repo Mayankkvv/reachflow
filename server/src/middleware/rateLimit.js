@@ -27,3 +27,6 @@ export const aiLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.u
 
 // Connecting, checking and disconnecting Gmail: a limit for each logged-in user
 export const gmailLimiter = createLimiter({ limit: 30, keyGenerator: (req) => req.user.id });
+
+// Sending real email. A small limit for each logged-in user, on top of the one-email-per-person rule
+export const sendLimiter = createLimiter({ limit: 20, keyGenerator: (req) => req.user.id });

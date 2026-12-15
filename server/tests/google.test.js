@@ -145,3 +145,65 @@ describe('revoking', () => {
     expect(await make(fetchFn).revokeToken('rt')).toBe(false);
   });
 });
+
+describe('sending one message', () => {
+  const RAW = 'RAW-MIME-IN-BASE64URL';
+
+  it('posts the raw message with the access token and reports the ids', async () => {
+    const fetchFn = jest.fn(async () => answer({ id: 'm1', threadId: 't1' }));
+
+    const result = await make(fetchFn).sendMessage('access-123', RAW);
+
+    expect(result).toEqual({ outcome: 'sent', id: 'm1', threadId: 't1' });
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe('https://gmail.googleapis.com/gmail/v1/users/me/messages/send');
+    expect(init.method).toBe('POST');
+    expect(init.headers.Authorization).toBe('Bearer access-123');
+    expect(JSON.parse(init.body)).toEqual({ raw: RAW });
+  });
+
+  it.each([400, 401, 403, 404, 413, 429])('treats %i as a clear refusal (not sent)', async (status) => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const fetchFn = jest.fn(async () => answer({ error: { errors: [{ reason: 'someReason' }] } }, status));
+
+    const result = await make(fetchFn).sendMessage('at', RAW);
+
+    expect(result).toEqual({ outcome: 'rejected', status, reason: 'someReason' });
+    error.mockRestore();
+  });
+
+  it.each([500, 502, 503, 504])('treats %i as UNKNOWN, because Gmail may have sent it', async (status) => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const result = await make(jest.fn(async () => answer({}, status))).sendMessage('at', RAW);
+    expect(result.outcome).toBe('unknown');
+    error.mockRestore();
+  });
+
+  it('treats a network failure as UNKNOWN', async () => {
+    const result = await make(jest.fn(async () => { throw new TypeError('fetch failed'); })).sendMessage('at', RAW);
+    expect(result).toEqual({ outcome: 'unknown', reason: 'network error' });
+  });
+
+  it('treats a timeout as UNKNOWN, never as a failure', async () => {
+    const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    const result = await make(jest.fn(async () => { throw timeout; })).sendMessage('at', RAW);
+    expect(result).toEqual({ outcome: 'unknown', reason: 'timeout' });
+  });
+
+  it('treats a success answer without a message id as UNKNOWN', async () => {
+    expect((await make(jest.fn(async () => answer({}))).sendMessage('at', RAW)).outcome).toBe('unknown');
+    expect((await make(jest.fn(async () => new Response('not json', { status: 200 }))).sendMessage('at', RAW)).outcome).toBe('unknown');
+  });
+
+  it('never logs the token or the message', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await make(jest.fn(async () => answer({ error: { errors: [{ reason: 'forbidden' }] } }, 403))).sendMessage('SECRET-ACCESS', RAW);
+    expect(JSON.stringify(error.mock.calls)).not.toMatch(/SECRET-ACCESS|RAW-MIME/);
+    error.mockRestore();
+  });
+
+  it('refuses when Gmail is not set up', async () => {
+    const client = createGoogleClient({ clientId: null, clientSecret: null, redirectUri: null });
+    await expect(client.sendMessage('at', RAW)).rejects.toThrow('not set up');
+  });
+});

@@ -1,4 +1,5 @@
 import { Draft } from '../src/models/Draft.js';
+import { Message } from '../src/models/Message.js';
 
 // Fake settings for tests only. Tests never read your real .env
 process.env.NODE_ENV = 'test';
@@ -19,3 +20,4 @@ process.env.TOKEN_ENCRYPTION_KEY = 'dGVzdC1vbmx5LWtleS10aGlydHktdHdvLWJ5dGVzISE=
 // its drafts, so by default that call does nothing. tests/draft.test.js
 // replaces it with a spy to check that it really happens
 Draft.deleteMany = async () => ({ deletedCount: 0 });
+Message.deleteMany = async () => ({ deletedCount: 0 });

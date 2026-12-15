@@ -6,7 +6,13 @@ import { AppError } from '../utils/AppError.js';
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
+const SEND_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 const TIMEOUT_MS = 15_000;
+const SEND_TIMEOUT_MS = 30_000;
+
+// Only these answers mean Gmail clearly refused the email, so it was NOT sent.
+// Anything else (timeouts, 5xx, odd answers) might have been sent: see sendMessage
+const REFUSED_STATUSES = [400, 401, 403, 404, 413, 429];
 
 // "openid email" tells us which Gmail address was connected.
 // gmail.send is the ONLY Gmail permission asked for: it can send mail, not read it
@@ -139,7 +145,51 @@ export function createGoogleClient({
     }
   }
 
-  return { isConfigured, buildAuthUrl, exchangeCode, refreshAccessToken, revokeToken };
+  // Sends one email (raw = the whole message, base64url). Never throws for Gmail's answer.
+  // It returns one of three results, and the difference is important:
+  //   { outcome: 'sent', id, threadId }        Gmail accepted it
+  //   { outcome: 'rejected', status, reason }  Gmail refused it clearly: NOT sent
+  //   { outcome: 'unknown', reason }           we cannot tell: it MAY have been sent
+  // A timeout is NOT a failure: Gmail may have accepted the email before we gave up
+  async function sendMessage(accessToken, raw) {
+    requireConfigured();
+
+    let response;
+    try {
+      response = await fetchFn(SEND_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      });
+    } catch (error) {
+      // The request may have reached Gmail before the connection broke
+      return { outcome: 'unknown', reason: error?.name === 'TimeoutError' ? 'timeout' : 'network error' };
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      // handled below
+    }
+
+    if (response.ok) {
+      return data?.id
+        ? { outcome: 'sent', id: data.id, threadId: data.threadId ?? null }
+        : { outcome: 'unknown', reason: 'success answer without a message id' };
+    }
+
+    // Google's short reason such as "rateLimitExceeded". Never the message or the tokens
+    const reason = String(data?.error?.errors?.[0]?.reason ?? data?.error?.status ?? `HTTP ${response.status}`).slice(0, 60);
+    console.error(`[google] send answered ${response.status} ${reason}`);
+
+    return REFUSED_STATUSES.includes(response.status)
+      ? { outcome: 'rejected', status: response.status, reason }
+      : { outcome: 'unknown', reason: `HTTP ${response.status}` };
+  }
+
+  return { isConfigured, buildAuthUrl, exchangeCode, refreshAccessToken, revokeToken, sendMessage };
 }
 
 // The client the app uses, built from server/.env
@@ -150,3 +200,4 @@ export const buildAuthUrl = client.buildAuthUrl;
 export const exchangeCode = client.exchangeCode;
 export const refreshAccessToken = client.refreshAccessToken;
 export const revokeToken = client.revokeToken;
+export const sendMessage = client.sendMessage;

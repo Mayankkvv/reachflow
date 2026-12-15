@@ -8,10 +8,10 @@ import ApprovePanel from '../components/ApprovePanel.jsx'
 import DraftEditor from '../components/DraftEditor.jsx'
 import DraftVersions from '../components/DraftVersions.jsx'
 import DraftView from '../components/DraftView.jsx'
-
+import SendPanel from '../components/SendPanel.jsx'
 import { OUTREACH_STAGE_LABELS } from '../lib/campaignOptions.js'
 import { RELATIONSHIP_LABELS } from '../lib/contactOptions.js'
-import { collectIssues, hasPlaceholderWarning } from '../lib/draftOptions.js'
+import { collectIssues, formatTime, hasPlaceholderWarning } from '../lib/draftOptions.js'
 
 const button =
   'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60'
@@ -34,7 +34,8 @@ function BackLink({ id }) {
   )
 }
 
-// Review one person's draft: read it, edit it, and approve it. Nothing is sent from here
+// Review one person's draft: read it, edit it, approve it, and send it (only after approval
+// and a separate confirmation)
 export default function DraftPage() {
   const { id, outreachId } = useParams() // both come from the address
   const [attempt, setAttempt] = useState(0) // raise it to load again
@@ -109,6 +110,7 @@ export default function DraftPage() {
   const canGenerate = active && ['new', 'drafted'].includes(stage) && !blocked
   const canEdit = active && ['drafted', 'approved'].includes(stage) && Boolean(newest) && Boolean(contact)
   const placeholder = newest ? hasPlaceholderWarning(newest) : false
+  const sentAt = newest?.history.findLast((entry) => entry.status === 'sent')?.at
 
   // Runs one request, then shows the result and reloads the page
   async function run(kind, action, successText) {
@@ -162,12 +164,18 @@ export default function DraftPage() {
   const handleWithdraw = () =>
     run('status', () => setDraftStatus(id, outreachId, newest.id, 'under-review'), 'Approval withdrawn. The draft is under review again.')
 
+  // The email went out. Reload to show the Sent state
+  function handleSent() {
+    setNotice({ ok: true, text: 'Email sent.' })
+    reload()
+  }
+
   async function handleApprove(acknowledge) {
     setBusy('status')
     setNotice(null)
     try {
       await setDraftStatus(id, outreachId, newest.id, 'approved', acknowledge)
-      setNotice({ ok: true, text: 'Approved. Nothing has been sent.' })
+      setNotice({ ok: true, text: 'Approved. Nothing has been sent yet.' })
       setMode('view')
       reload()
     } catch (error) {
@@ -203,7 +211,7 @@ export default function DraftPage() {
         {campaign.roleTitle} at {campaign.company}
       </p>
       <p className="mt-3 rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700">
-        Nothing is sent from this page. You review and approve each email yourself.
+        Approving does not send. Sending is a separate step that asks you to confirm each email.
       </p>
 
       {!active && (
@@ -344,6 +352,24 @@ export default function DraftPage() {
           </>
         )}
       </section>
+
+      {newest?.status === 'approved' && mode === 'view' && active && !blocked && stage === 'approved' && (
+        <SendPanel
+          key={newest.id}
+          campaignId={id}
+          outreachId={outreachId}
+          draftId={newest.id}
+          onSent={handleSent}
+          onChanged={reload}
+        />
+      )}
+
+      {newest?.status === 'sent' && (
+        <p role="status" className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          This email was sent
+          {sentAt ? ` on ${formatTime(sentAt)}` : ''}. It cannot be sent again.
+        </p>
+      )}
 
       <DraftVersions drafts={drafts.slice(1)} />
     </div>

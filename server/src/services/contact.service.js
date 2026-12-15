@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
 import { Draft } from '../models/Draft.js';
+import { Message } from '../models/Message.js';
 import { Outreach } from '../models/Outreach.js';
 import { AppError } from '../utils/AppError.js';
 import {
@@ -119,14 +120,14 @@ export async function updateContact(userId, contactId, data) {
 
 // The Do Not Contact entry is deliberately kept: deleting a contact must not
 // make it possible to import or add the same person again
-// The contact's outreach records and drafts go with it. Later phases must also
-// delete their messages here
+// The contact's outreach records, drafts and sent-message records go with it
 export async function removeContact(userId, contactId) {
   const contact = await Contact.findOneAndDelete(ownedBy(userId, contactId));
   if (!contact) throw notFound();
 
   await Outreach.deleteMany({ user: userId, contact: contact._id });
   await Draft.deleteMany({ user: userId, contact: contact._id });
+  await Message.deleteMany({ user: userId, contact: contact._id });
 }
 
 export async function markDoNotContact(userId, contactId, reason) {

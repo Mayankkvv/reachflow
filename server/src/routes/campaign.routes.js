@@ -12,17 +12,19 @@ import {
   setOutreachDraftStatus,
   updateOutreachDraft,
 } from '../controllers/draft.controller.js';
+import { previewSend, sendOutreachDraft } from '../controllers/send.controller.js';
 import {
   getCampaignOutreach,
   linkContactsToCampaign,
   removeContactFromCampaign,
 } from '../controllers/outreach.controller.js';
-import { aiLimiter } from '../middleware/rateLimit.js';
+import { aiLimiter, sendLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate, validateQuery } from '../middleware/validate.js';
 import { campaignQuerySchema, campaignSchema } from '../validators/campaign.validator.js';
 import { draftStatusSchema, editDraftSchema } from '../validators/draft.validator.js';
 import { linkSchema, outreachQuerySchema } from '../validators/outreach.validator.js';
+import { sendSchema } from '../validators/send.validator.js';
 
 const router = Router();
 
@@ -39,7 +41,7 @@ router.get('/:id/outreach', validateQuery(outreachQuerySchema), getCampaignOutre
 router.post('/:id/outreach', validate(linkSchema), linkContactsToCampaign);
 router.delete('/:id/outreach/:outreachId', removeContactFromCampaign);
 
-// Drafts for one person in the campaign. Nothing here ever sends an email
+// Drafts for one person in the campaign. Only the /send route below sends an email
 router.get('/:id/outreach/:outreachId/drafts', getOutreachDrafts);
 router.post('/:id/outreach/:outreachId/drafts', aiLimiter, createOutreachDraft);
 
@@ -49,6 +51,16 @@ router.post(
   '/:id/outreach/:outreachId/drafts/:draftId/status',
   validate(draftStatusSchema),
   setOutreachDraftStatus
+);
+
+// Sending. The preview only reads. The send needs the draft to be approved AND its own
+// confirm: true, and it is checked again from scratch at that moment
+router.get('/:id/outreach/:outreachId/drafts/:draftId/send-preview', previewSend);
+router.post(
+  '/:id/outreach/:outreachId/drafts/:draftId/send',
+  sendLimiter,
+  validate(sendSchema),
+  sendOutreachDraft
 );
 
 export default router;
