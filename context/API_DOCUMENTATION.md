@@ -122,7 +122,7 @@ Files: `routes/campaign.routes.js`, `controllers/draft.controller.js`, `services
 
 Rules: `drafted` to `under-review` to `approved` only; `approved` to `under-review` withdraws the approval. Approving needs: draft under review, outreach stage `drafted`, contact active and not on Do Not Contact, no placeholder text (never allowed), and `acknowledgeWarnings: true` when there are warnings or unsupported claims (the 409 lists them in `errors`). Draft fields added: `basedOnVersion`, `warnings`, `history` (`[{status, at}]`), `approval` (`null` or `{ approvedAt, acknowledgedWarnings, current }`; `current` is true only for the newest version while the recipient email, text and campaign resume are unchanged). The fingerprint is never sent to the browser.
 
-### Gmail connection (Step 24, issued, NOT yet verified; login cookie required; POST and DELETE also need the client header)
+### Gmail connection (Step 24, verified by the user; login cookie required; POST and DELETE also need the client header)
 | Endpoint | Success | Errors |
 |---|---|---|
 | GET /api/gmail | 200 `data.configured` (are the Google settings present) and `data.account`: `null` or `{ email, status` (`connected` or `needs-reconnect`)`, canSend, connectedAt, lastCheckedAt }`. Never any token | 401 |
@@ -133,8 +133,16 @@ Rules: `drafted` to `under-review` to `approved` only; `approved` to `under-revi
 
 Limit: 30 requests per user per 15 minutes (not on the callback). Files: `routes/gmail.routes.js`, `controllers/gmail.controller.js`, `services/{google,gmail}.service.js`, `utils/tokenCrypto.js`, `models/GmailAccount.js`.
 
+### Sending (Step 25, issued, NOT yet verified; login cookie required; the campaign must be active)
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/campaigns/:id/outreach/:outreachId/drafts/:draftId/send-preview (sends nothing) | 200 `data.preview`: `{ ready, problems[], from, to, subject, attachment: { fileName, size } or null, previousAttempt: { at, note } or null }` | 401, 404 |
+| POST /api/campaigns/:id/outreach/:outreachId/drafts/:draftId/send, body `{ "confirm": true }` and the client header. THIS SENDS A REAL EMAIL | 201 `data.sent`: `{ status, sentAt, from, to, subject, attachment }` | 400 (no `confirm: true`, extra fields), 401, 403, 404, 409 (`errors[].message` lists the problems; also a second send), 429 (20 per user per 15 minutes), 502 (Gmail refused: nothing was sent, can retry; or outcome unknown: may have been sent, check the Sent folder, not retried) |
+
+Rules: only the newest draft version, with draft and outreach stage `approved` and a matching approval fingerprint; contact active and not on Do Not Contact; no placeholder text or line break in the subject; Gmail connected with the send permission; the campaign's resume must still exist (attached when the campaign has one). One email per person: the `Message` row is created before Gmail is called. Files: `routes/campaign.routes.js`, `controllers/send.controller.js`, `services/{send,mime,google}.service.js`, `validators/send.validator.js`, `models/Message.js`.
+
 ## Response format
 `{ success, message?, data? }`
 
 ## Planned (do not exist)
-Gmail sending, /api/followups, /api/analytics
+/api/followups, /api/analytics

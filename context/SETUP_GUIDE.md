@@ -14,6 +14,8 @@ cd ..\client
 npm install
 ```
 
+Step 25 added one server dependency, `nodemailer` (it only builds the email text; it is in `package.json`, so `npm install` brings it).
+
 ## Run (two terminals)
 ```powershell
 cd server; npm run dev    # http://localhost:5000

@@ -81,6 +81,23 @@ Indexes: user + createdAt; user + resume.
 
 Unique index: user + campaign + contact. Index: user + contact. Deleted together with the contact or the campaign. Later collections (drafts, messages, follow-ups) must be deleted with it.
 
+### messages (`server/src/models/Message.js`, Step 25, issued, NOT yet verified)
+| Field | Type | Required | Rules |
+|---|---|---|---|
+| user, outreach, campaign, contact, draft | ObjectId | yes | owner and what was sent |
+| draftVersion | Number | yes | the version that was approved and sent |
+| kind | String | yes | `initial` (follow-ups will add their own) |
+| status | String | yes | `sending`, `sent`, `failed`, `unknown` |
+| from, to, subject | String | yes | snapshot at send time (no body is stored here; the approved draft version holds it) |
+| approvalHash | String | yes | fingerprint that was approved |
+| resumeId, resumeFileName | ObjectId, String | no | the attached resume |
+| gmailMessageId, gmailThreadId | String | no | set when Gmail accepted the email; the thread id is what reply detection will poll |
+| sentAt | Date | no | |
+| events | array of `{ status, at, note (max 200) }` | yes | audit trail of every change of state |
+| createdAt, updatedAt | Date | auto | |
+
+Indexes: unique user + outreach + kind (one email per person); user + campaign; user + contact; sparse user + gmailThreadId. Deleted with the contact or the campaign.
+
 ## Planned
 The table below includes later additions to User.
 
@@ -89,7 +106,7 @@ The table below includes later additions to User.
 | User | account, password hash, master profile, encrypted integrations | | email |
 | Draft (Steps 21 and 22 verified, including `basedOnVersion`, `warnings`, `approval {hash, approvedAt, acknowledgedWarnings}`, `statusHistory`; the text of a version is never changed) | user, outreach, campaign, contact, version, status (`drafted`, `under-review`, `approved`, `scheduled`, `sent`, `skipped`; only `drafted` is used so far), source (`ai` or `user`), subject, body, `ai` record (model, promptVersion, personalizationReason, factsUsed with text, missingInfo, unsupportedClaims, warnings, token usage) | Outreach | user + outreach + version |
 | GmailAccount (Step 24, issued, not yet verified) | the connected Gmail address: user (unique), googleSub, email, `encryptedRefreshToken` (AES-256-GCM, `select:false`), scopes, status (`connected`, `needs-reconnect`), connectedAt, lastCheckedAt | User | user |
-| Message | one send attempt: state, Gmail ids | Outreach, Draft | draftId |
+| Message (Step 25, issued: see the messages table above) | one email: state, Gmail ids, audit events | Outreach, Draft | user + outreach + kind |
 | FollowUp | sequence, dueAt, status | Outreach, Draft | outreachId + sequence |
 | EmailEvent | replies, bounces | Outreach, Message | userId + gmailMessageId |
 

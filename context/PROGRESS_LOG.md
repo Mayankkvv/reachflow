@@ -148,3 +148,14 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported everything works
 - Commit: not recorded
 
+## 2026-12-14, Phase 6, Step 24: connect Gmail
+- What: Google OAuth with `openid email gmail.send` only; `state` in a private cookie; refresh token encrypted (AES-256-GCM) in `GmailAccount`; Gmail page to connect, check and disconnect; nothing is sent
+- Files: server/{src/config/env.js,src/utils/tokenCrypto.js,src/models/GmailAccount.js,src/services/{google,gmail}.service.js,src/controllers/gmail.controller.js,src/routes/gmail.routes.js,src/middleware/rateLimit.js,src/app.js,tests/{setup,tokenCrypto,google,gmail}.test.js}; client/src/{api/gmail.js,pages/GmailPage.jsx,components/Layout.jsx,App.jsx}
+- Tests: user reported the step done, verified and pushed (output was not pasted into the chat)
+- Commit: not recorded
+
+## 2026-12-15, Phase 6, Step 25: send one approved email by hand (issued, awaiting results)
+- What: `Message` model (one row per person, unique index; created before Gmail is called); `send-preview` and `send` endpoints; MIME with the resume attached (nodemailer MailComposer); Gmail `messages.send` with outcomes sent / rejected / unknown; draft status and stage set to `sent`; send panel on the draft page with a separate confirmation; Message rows deleted with their contact or campaign
+- Files: server/{package.json,src/models/Message.js,src/services/{google,mime,send,campaign,contact}.service.js,src/controllers/send.controller.js,src/validators/send.validator.js,src/routes/campaign.routes.js,src/middleware/rateLimit.js,tests/{setup,send,google}.test.js}; client/src/{api/send.js,components/SendPanel.jsx,pages/DraftPage.jsx}
+- Checked by Claude (fake Google, fake Gmail and in-memory database only; never the real Google or Atlas): server 18 suites, 273 tests; six deliberate breaks of the code (unknown treated as failed, approval check removed, timeout treated as refused, 5xx treated as refused, Gmail called before the slot is taken, confirm not required) each made tests fail; real Mongoose cast and validation of the Message create and update shapes; client lint and build; real-browser run of the whole flow incl. phone width. Not yet run by the user against real Gmail
+- Commit: not recorded

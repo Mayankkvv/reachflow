@@ -1,17 +1,16 @@
 # Next steps
 
-- **Phase:** 6, Gmail. **Current step:** 24, connect Gmail (OAuth, encrypted refresh token). Nothing is sent in this step.
-- **Exact next task:** user creates the Google Cloud project and OAuth client (SETUP_GUIDE.md), adds the four settings to `server/.env`, runs Step 24 (server tests, then the Gmail page: connect, check connection, disconnect) and shares results.
-- **Prerequisites:** Step 23 committed (done); a Google account to use as the sender and as the test user.
-- **Files:** server/{src/config/env.js,src/utils/tokenCrypto.js,src/models/GmailAccount.js,src/services/{google,gmail}.service.js,src/controllers/gmail.controller.js,src/routes/gmail.routes.js,src/middleware/rateLimit.js,src/app.js,tests/{setup,tokenCrypto,google,gmail}.test.js,.env.example}; client/src/{api/gmail.js,pages/GmailPage.jsx,components/Layout.jsx,App.jsx}
-- **Expected:** `npm test` 17 suites, 203 tests; Gmail page shows the connected address; the saved token in MongoDB starts with `v1.`.
+- **Phase:** 6, Gmail. **Current step:** 25, send ONE approved email by hand (issued, awaiting results).
+- **Exact next task:** user runs `npm install nodemailer@^10.6.7` in `server/`, replaces the listed files, runs `npm test` (expect 18 suites, 273 tests), then sends ONE email to their own second address from the draft page (Gmail connected first) and shares results.
+- **Prerequisites:** Step 24 committed (done); Gmail connected on the Gmail page; a second email address the user owns; one contact with that address, a campaign with a resume, one approved draft.
+- **Files:** server/{package.json,src/models/Message.js,src/services/{google,mime,send,campaign,contact}.service.js,src/controllers/send.controller.js,src/validators/send.validator.js,src/routes/campaign.routes.js,src/middleware/rateLimit.js,tests/{setup,send,google}.test.js}; client/src/{api/send.js,components/SendPanel.jsx,pages/DraftPage.jsx}
+- **Expected:** the mail arrives in the second address with the resume attached; the draft page says "This email was sent"; the person's stage is Sent; one `messages` document with status `sent`, events `sending, sent`; sending again is refused.
 
 ## Rest of Phase 6 (plan, not final)
-25. Send one approved email by hand: build the MIME message with the resume attached, send with `users.messages.send`, record a `Message` row and an audit trail, strict pre-send checks (newest version only, draft and outreach `approved`, fingerprint recomputed, contact active and not on Do Not Contact, not already sent). No queue yet.
-26. Send state machine and "unknown outcome" handling so a timeout never causes a duplicate send.
+26. Resolve `unknown` and stale `sending` rows (look in the Sent folder, mark sent or allow a retry), sent-mail view, repair of draft/stage after a send, explain blocked states on the page.
 
 ## Later phases
-7. Queue: Redis, BullMQ, scheduling, limits, windows, retries, reconciliation
+7. Queue: Redis, BullMQ, scheduling, limits, windows, retries, reconciliation. Decide the opt-out sentence first (D-041)
 8. Replies: polling, classification, status updates, cancel follow-ups. Needs a read permission (restricted scope), asked for later as an extra consent (D-032)
 9. Follow-ups: rules, drafts, approval, stop conditions
 10. Telegram, digest, pipeline, analytics
