@@ -161,8 +161,17 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported the step done and pushed (output was not pasted into the chat)
 - Commit: not recorded
 
-## 2026-12-15, Phase 6, Step 26: resolve unknown sends (issued, awaiting results)
+## 2026-12-15, Phase 6, Step 26: resolve unknown sends (Phase 6 complete)
 - What: `GET .../delivery` (what happened to the person's email; also repairs draft and stage after a send) and `POST .../delivery/resolve` (the user checked the Gmail Sent folder and says `sent` or `not-sent`, with `confirm: true`; a record in `sending` can only be resolved after 5 minutes); the draft page freezes the draft while a send is `sending`, `unknown` or `sent` and shows a Sent-folder panel; the send panel's earlier-try text no longer says "Gmail said"
 - Files: server/{src/services/{delivery,send}.service.js,src/controllers/delivery.controller.js,src/validators/delivery.validator.js,src/routes/campaign.routes.js,tests/delivery.test.js}; client/src/{api/delivery.js,components/{DeliveryPanel,SendPanel}.jsx,pages/DraftPage.jsx}
 - Checked by Claude (fake Google, fake Gmail and in-memory database only): server 19 suites, 300 tests; six deliberate breaks of the code each made tests fail; real Mongoose cast of the new update shapes; client lint and build; real-browser runs of the Step 23, 24, 25 and 26 flows
+- Issue met: 15 suites failed with `Identifier 'syncAfterSend' has already been declared` because an import line was pasted into `delivery.service.js` as well; removing it fixed it
+- Tests: user reported the step done and all 300 tests passing (2026-12-16); the Sent-folder test outcome was not described in the chat
+- Commit: not recorded
+
+## 2026-12-16, Phase 7, Step 27: queue foundation (issued, awaiting results)
+- What: optional `REDIS_URL`; BullMQ queue `outreach` (prefix `reachflow`, `attempts: 1`, bounded job history); separate worker program (`npm run worker`) that only answers a `ping` job; `GET /api/queue`, `POST /api/queue/ping`, `GET /api/queue/ping/:jobId`; `npm run queue:check`; queue closed on server shutdown. Nothing is sent
+- Files: server/{package.json,src/config/{env,redis}.js,src/queues/{outreachQueue,processors}.js,src/services/queue.service.js,src/controllers/queue.controller.js,src/routes/queue.routes.js,src/middleware/rateLimit.js,src/app.js,src/server.js,src/worker.js,scripts/check-queue.mjs,tests/{queue,queueOff,queueConfig}.test.js}
+- Checked by Claude: server 22 suites, 342 tests; ten deliberate breaks (retries on, offline queue on, add without waiting for ready, no owner check, no id check, no login, eviction always fine, unknown job skipped, address in logs, failure text leaked) each made tests fail (one test was first too weak and was fixed); real Redis 7.0.15: check script, API plus worker, ping waiting then completed, other user gets 404, Redis killed (status and ping fail at once, worker logs once) and restarted (both recover). BullMQ 6.7.14 and ioredis 6.2.0. Not tested against Memurai, Upstash, Redis Cloud or Render
+- Tests: awaiting the user
 - Commit: not recorded

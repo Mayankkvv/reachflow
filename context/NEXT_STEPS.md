@@ -1,17 +1,17 @@
 # Next steps
 
-- **Phase:** 6, Gmail. **Current step:** 26, resolve unknown sends (issued, awaiting results). Phase 6 is complete once it is verified.
-- **Exact next task:** user replaces the listed files and runs `npm test` (expect 19 suites, 300 tests). To see the Sent-folder panel with a real unclear result, the user temporarily sets `SEND_TIMEOUT_MS` to 1 in `google.service.js`, sends to a second test contact (their own address), checks the Sent folder, answers in the panel, then restores 30_000 (recipe in the Step 26 message).
-- **Prerequisites:** Step 25 committed (done: user reported it pushed).
-- **Files:** server/{src/services/{delivery,send}.service.js,src/controllers/delivery.controller.js,src/validators/delivery.validator.js,src/routes/campaign.routes.js,tests/delivery.test.js}; client/src/{api/delivery.js,components/{DeliveryPanel,SendPanel}.jsx,pages/DraftPage.jsx}
-- **Expected:** a person whose send was unclear shows the Sent-folder panel; "sent" settles it (stage Sent), "not sent" re-opens the draft; the message record keeps events with a note from the user.
+- **Phase:** 7, Queue. **Current step:** 27, queue foundation (issued, awaiting results). Nothing is sent by this step.
+- **Exact next task:** user installs a local Redis (Memurai Developer, SETUP_GUIDE.md), adds `REDIS_URL` to `server/.env`, copies the Step 27 files, adds two scripts to `server/package.json`, runs `npm install bullmq ioredis`, then `npm test` (expect 22 suites, 342 tests), `npm run queue:check`, and the Postman checks with `npm run worker` running and stopped.
+- **Prerequisites:** Step 26 committed (done: user reported it done).
+- **Files:** server/{package.json,src/config/{env,redis}.js,src/queues/{outreachQueue,processors}.js,src/services/queue.service.js,src/controllers/queue.controller.js,src/routes/queue.routes.js,src/middleware/rateLimit.js,src/app.js,src/server.js,src/worker.js,scripts/check-queue.mjs,tests/{queue,queueOff,queueConfig}.test.js}
+- **Expected:** `GET /api/queue` shows connected counts and `noeviction`; a ping stays `waiting` without the worker and becomes `completed` with it; with Redis stopped the API answers 503 at once and recovers when Redis returns.
 
-## Before Phase 7
-Decide D-041 (opt-out sentence) and re-read Gmail's current sender requirements for volume.
+## Before sending from the queue (next Phase 7 steps)
+Decide D-041 (opt-out sentence) and re-read Gmail's current sender requirements. Decide whether to confirm D-046 to D-049 (still Proposed).
 
 ## Later phases
-7. Queue: Redis, BullMQ, scheduling, windows, daily limits, delays, retries, reconciliation (a queued job must use the same claim-before-send and unknown-outcome rules)
+7. Queue (continued): a send job that re-checks everything and uses the same claim-before-send and unknown-outcome rules; scheduling, windows, daily limits, delays; reconciliation and rebuilding jobs from MongoDB (KI-044)
 8. Replies: polling, classification, status updates, cancel follow-ups. Needs a read permission (restricted scope), asked for later as an extra consent (D-032)
 9. Follow-ups: rules, drafts, approval, stop conditions
 10. Telegram, digest, pipeline, analytics
-11. Full tests, security review, deployment, documentation
+11. Full tests, security review, production Redis and worker hosting (D-047, KI-043), deployment, documentation

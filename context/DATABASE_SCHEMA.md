@@ -98,6 +98,9 @@ Unique index: user + campaign + contact. Index: user + contact. Deleted together
 
 Indexes: unique user + outreach + kind (one email per person); user + campaign; user + contact; sparse user + gmailThreadId. Deleted with the contact or the campaign.
 
+## Redis (Step 27; not MongoDB)
+BullMQ keys start with `reachflow:outreach:` (jobs, wait list, counts). Redis holds only job signals, never the truth about approval, Do Not Contact or whether an email was sent (D-049). No new MongoDB collection in Step 27.
+
 ## Planned
 The table below includes later additions to User.
 

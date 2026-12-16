@@ -103,6 +103,31 @@ if (tokenKeyText && tokenKeyText === jwtSecret) {
   fail('TOKEN_ENCRYPTION_KEY must be different from JWT_SECRET');
 }
 
+// Redis holds the job queue (optional). Without it the app runs and the queue
+// endpoints say the queue is not set up. The address may contain a password, so it
+// is never printed or sent to the browser
+const redisUrlText = process.env.REDIS_URL?.trim() || undefined;
+let redisUrl;
+if (redisUrlText) {
+  let redis;
+  try {
+    redis = new URL(redisUrlText);
+  } catch {
+    fail('REDIS_URL must be a full address such as redis://127.0.0.1:6379');
+  }
+  if (!['redis:', 'rediss:'].includes(redis.protocol)) {
+    fail('REDIS_URL must start with redis:// (or rediss:// for a secure connection)');
+  }
+  if (!redis.hostname || /[<>]/.test(redisUrlText)) {
+    fail('REDIS_URL still contains placeholders. Replace them with the real values');
+  }
+  // The only thing allowed after the port is a database number such as /0
+  if (!/^(\/\d{0,2})?$/.test(redis.pathname)) {
+    fail('REDIS_URL may end only with a database number such as /0');
+  }
+  redisUrl = redisUrlText;
+}
+
 export const env = Object.freeze({
   nodeEnv,
   isProduction: nodeEnv === 'production',
@@ -116,4 +141,5 @@ export const env = Object.freeze({
   googleClientSecret,
   googleRedirectUri,
   tokenEncryptionKey,
+  redisUrl,
 });

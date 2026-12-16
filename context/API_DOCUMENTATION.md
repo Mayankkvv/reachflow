@@ -149,6 +149,17 @@ Rules: only the newest draft version, with draft and outreach stage `approved` a
 
 Rules: only a record that says `unknown`, or `sending` for more than 5 minutes, can be resolved. `sent` records it as sent (note: you confirmed it was sent) and sets the draft and the person to `sent`; no Gmail ids exist for it. `not-sent` makes the record `failed`, so the user may send again on the same record. Files: `controllers/delivery.controller.js`, `services/delivery.service.js`, `validators/delivery.validator.js`.
 
+## Queue (Step 27, issued; not yet verified by the user)
+All need a login and the `X-ReachFlow-Client` header. 60 requests per user per 15 minutes.
+
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/queue | 200 `data`: `{ configured: false, connected: false }` (no `REDIS_URL`), `{ configured: true, connected: false }` (Redis not answering within 3 seconds), or `{ configured: true, connected: true, counts: { waiting, active, delayed, completed, failed }, redis: { version, evictionPolicy, evictionOk, persistenceOn } }`. `redis` values are `null` when the host blocks INFO. Never returns the address, a password or error text | 401, 429 |
+| POST /api/queue/ping (no body) | 202 `data.jobId` (`ping_<uuid>`). Adds one harmless job; the worker answers it. Sends nothing | 401, 429, 503 (no `REDIS_URL`, or Redis not ready; nothing was added) |
+| GET /api/queue/ping/:jobId | 200 `data`: `{ jobId, state (waiting, active, completed, failed), result (`{ pong, handledAt }` when completed, else null), failed }` | 401, 404 (not found, another user's job, wrong id shape, or not a ping), 429, 503 |
+
+Files: `routes/queue.routes.js`, `controllers/queue.controller.js`, `services/queue.service.js`, `queues/{outreachQueue,processors}.js`, `config/redis.js`. A finished ping is kept for one hour.
+
 ## Response format
 `{ success, message?, data? }`
 

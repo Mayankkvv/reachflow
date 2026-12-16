@@ -1,6 +1,7 @@
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import app from './app.js';
+import { closeOutreachQueue } from './queues/outreachQueue.js';
 
 async function startServer() {
   // Connect first: don't accept requests we cannot serve
@@ -23,6 +24,7 @@ async function startServer() {
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
       server.close(async () => {
+        await closeOutreachQueue().catch(() => {});
         await disconnectDB();
         process.exit(0);
       });
