@@ -2,9 +2,11 @@ import { ArrowLeft, CheckCheck, Pencil, Sparkles, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getCampaign } from '../api/campaigns.js'
+import { getDelivery } from '../api/delivery.js'
 import { editDraft, generateDraft, listDrafts, setDraftStatus } from '../api/drafts.js'
 import { readApiError } from '../api/errors.js'
 import ApprovePanel from '../components/ApprovePanel.jsx'
+import DeliveryPanel from '../components/DeliveryPanel.jsx'
 import DraftEditor from '../components/DraftEditor.jsx'
 import DraftVersions from '../components/DraftVersions.jsx'
 import DraftView from '../components/DraftView.jsx'
@@ -53,8 +55,14 @@ export default function DraftPage() {
   useEffect(() => {
     const controller = new AbortController() // cancels the requests if the page closes
 
-    Promise.all([getCampaign(id, controller.signal), listDrafts(id, outreachId, controller.signal)])
-      .then(([campaign, { person, drafts }]) => setResult({ key, campaign, person, drafts }))
+    // What happened to the email is asked first: it also repairs a person whose email went out
+    // but whose draft was not marked sent, so the drafts below already show the repaired state
+    getDelivery(id, outreachId, controller.signal)
+      .then((delivery) =>
+        Promise.all([getCampaign(id, controller.signal), listDrafts(id, outreachId, controller.signal)]).then(
+          ([campaign, { person, drafts }]) => setResult({ key, campaign, person, drafts, delivery }),
+        ),
+      )
       .catch((error) => {
         if (controller.signal.aborted) return
         setResult({
@@ -92,11 +100,14 @@ export default function DraftPage() {
     )
   }
 
-  const { campaign, person, drafts } = data
+  const { campaign, person, drafts, delivery } = data
   const contact = person.contact
   const newest = drafts[0]
   const stage = person.stage
   const active = campaign.status === 'active'
+  // An email that was sent, is being sent, or could not be confirmed: the draft is frozen.
+  // Only a clear refusal (failed) leaves it open for another try
+  const locked = Boolean(delivery) && delivery.status !== 'failed'
 
   // Why the AI cannot write or approve for this person, if it cannot
   const blocked = !contact
@@ -107,8 +118,8 @@ export default function DraftPage() {
         ? 'This contact is archived. Make the contact active again to write or approve drafts.'
         : ''
 
-  const canGenerate = active && ['new', 'drafted'].includes(stage) && !blocked
-  const canEdit = active && ['drafted', 'approved'].includes(stage) && Boolean(newest) && Boolean(contact)
+  const canGenerate = active && ['new', 'drafted'].includes(stage) && !blocked && !locked
+  const canEdit = active && ['drafted', 'approved'].includes(stage) && Boolean(newest) && Boolean(contact) && !locked
   const placeholder = newest ? hasPlaceholderWarning(newest) : false
   const sentAt = newest?.history.findLast((entry) => entry.status === 'sent')?.at
 
@@ -163,6 +174,19 @@ export default function DraftPage() {
 
   const handleWithdraw = () =>
     run('status', () => setDraftStatus(id, outreachId, newest.id, 'under-review'), 'Approval withdrawn. The draft is under review again.')
+
+  // The user told us what they found in their Sent folder
+  function handleResolved(text) {
+    setNotice({ ok: true, text })
+    reload()
+  }
+
+  // The send failed or was unclear. The page reloads (the panel may give way to the
+  // "check your Sent folder" panel), so the message is kept here
+  function handleSendFailed(text) {
+    setNotice({ ok: false, text })
+    reload()
+  }
 
   // The email went out. Reload to show the Sent state
   function handleSent() {
@@ -313,7 +337,7 @@ export default function DraftPage() {
                     Approve
                   </button>
                 )}
-                {newest.status === 'approved' && (
+                {newest.status === 'approved' && !locked && (
                   <button
                     type="button"
                     onClick={handleWithdraw}
@@ -353,14 +377,25 @@ export default function DraftPage() {
         )}
       </section>
 
-      {newest?.status === 'approved' && mode === 'view' && active && !blocked && stage === 'approved' && (
+      {delivery?.needsCheck && (
+        <DeliveryPanel
+          key={`${delivery.status}:${delivery.at}`}
+          delivery={delivery}
+          campaignId={id}
+          outreachId={outreachId}
+          onResolved={handleResolved}
+          onReload={reload}
+        />
+      )}
+
+      {newest?.status === 'approved' && mode === 'view' && active && !blocked && !locked && stage === 'approved' && (
         <SendPanel
           key={newest.id}
           campaignId={id}
           outreachId={outreachId}
           draftId={newest.id}
           onSent={handleSent}
-          onChanged={reload}
+          onChanged={handleSendFailed}
         />
       )}
 

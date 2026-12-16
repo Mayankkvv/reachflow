@@ -2,12 +2,12 @@ import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
 import { Draft } from '../models/Draft.js';
 import { Message } from '../models/Message.js';
-import { Outreach } from '../models/Outreach.js';
 import { Resume } from '../models/Resume.js';
 import { AppError } from '../utils/AppError.js';
 import { approvalHash } from '../utils/approvalHash.js';
 import { hasPlaceholder } from '../validators/aiDraft.validator.js';
 import { findCampaign } from './campaign.service.js';
+import { syncAfterSend } from './delivery.service.js';
 import { findOutreach } from './draft.service.js';
 import { getAccessToken, getGmailStatus } from './gmail.service.js';
 import { sendMessage } from './google.service.js';
@@ -221,12 +221,9 @@ export async function sendDraft(userId, campaignId, outreachId, draftId) {
     // The email is out. The message record is the proof; these two updates only
     // keep the draft and the person in step, so a failure here is logged, not raised
     try {
-      await Draft.findOneAndUpdate(
-        { _id: draft._id, user: userId, status: 'approved' },
-        { $set: { status: 'sent' }, $push: { statusHistory: { status: 'sent', at: sentAt } } }
-      );
-      await Outreach.updateOne({ _id: outreach._id, user: userId, stage: 'approved' }, { $set: { stage: 'sent' } });
+      await syncAfterSend(userId, message, sentAt);
     } catch (error) {
+      // The next time the page loads, the delivery check repairs it
       console.error('[send] email sent, but the draft or stage was not updated', error.name);
     }
 

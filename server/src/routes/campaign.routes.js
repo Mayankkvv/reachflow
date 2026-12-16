@@ -12,16 +12,18 @@ import {
   setOutreachDraftStatus,
   updateOutreachDraft,
 } from '../controllers/draft.controller.js';
+import { getOutreachDelivery, resolveOutreachDelivery } from '../controllers/delivery.controller.js';
 import { previewSend, sendOutreachDraft } from '../controllers/send.controller.js';
 import {
   getCampaignOutreach,
   linkContactsToCampaign,
   removeContactFromCampaign,
 } from '../controllers/outreach.controller.js';
-import { aiLimiter, sendLimiter } from '../middleware/rateLimit.js';
+import { aiLimiter, gmailLimiter, sendLimiter } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate, validateQuery } from '../middleware/validate.js';
 import { campaignQuerySchema, campaignSchema } from '../validators/campaign.validator.js';
+import { resolveSchema } from '../validators/delivery.validator.js';
 import { draftStatusSchema, editDraftSchema } from '../validators/draft.validator.js';
 import { linkSchema, outreachQuerySchema } from '../validators/outreach.validator.js';
 import { sendSchema } from '../validators/send.validator.js';
@@ -61,6 +63,17 @@ router.post(
   sendLimiter,
   validate(sendSchema),
   sendOutreachDraft
+);
+
+// What happened to this person's email. The resolve route is for an email whose outcome ReachFlow
+// could not confirm: the user checks their Gmail Sent folder and says what they found.
+// It never sends anything
+router.get('/:id/outreach/:outreachId/delivery', getOutreachDelivery);
+router.post(
+  '/:id/outreach/:outreachId/delivery/resolve',
+  gmailLimiter,
+  validate(resolveSchema),
+  resolveOutreachDelivery
 );
 
 export default router;

@@ -14,7 +14,6 @@ export default function SendPanel({ campaignId, outreachId, draftId, onSent, onC
   const [state, setState] = useState({ key: '' }) // last answer: { key, preview } or { key, error }
   const [confirming, setConfirming] = useState(false)
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState('')
 
   const key = `${draftId}:${attempt}`
   const current = state.key === key ? state : null
@@ -34,15 +33,15 @@ export default function SendPanel({ campaignId, outreachId, draftId, onSent, onC
 
   async function handleSend() {
     setSending(true)
-    setError('')
     try {
       await sendDraft(campaignId, outreachId, draftId)
       onSent() // the page reloads and shows "Sent"
     } catch (failure) {
-      setError(readApiError(failure).message)
+      // The page shows the message (the panel may give way to another one after the reload)
+      const { message } = readApiError(failure)
       setConfirming(false)
       setAttempt((count) => count + 1) // the answer may have changed (failed, or maybe sent)
-      onChanged?.()
+      onChanged?.(message)
     } finally {
       setSending(false)
     }
@@ -72,13 +71,13 @@ export default function SendPanel({ campaignId, outreachId, draftId, onSent, onC
 
       <dl className="mt-3 grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 text-slate-800">
         <dt className="text-slate-500">From</dt>
-        <dd className="wrap-break-words">{preview.from ?? 'Gmail is not connected'}</dd>
+        <dd className="break-words">{preview.from ?? 'Gmail is not connected'}</dd>
         <dt className="text-slate-500">To</dt>
-        <dd className="wrap-break-words">{preview.to ?? '—'}</dd>
+        <dd className="break-words">{preview.to ?? '—'}</dd>
         <dt className="text-slate-500">Subject</dt>
-        <dd className="wrap-break-words">{preview.subject ?? '—'}</dd>
+        <dd className="break-words">{preview.subject ?? '—'}</dd>
         <dt className="text-slate-500">Attachment</dt>
-        <dd className="wrap-break-words">
+        <dd className="break-words">
           {preview.attachment
             ? `${preview.attachment.fileName} · ${formatSize(preview.attachment.size)}`
             : 'No resume attached'}
@@ -87,9 +86,8 @@ export default function SendPanel({ campaignId, outreachId, draftId, onSent, onC
 
       {preview.previousAttempt && (
         <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900">
-          An earlier try on {formatTime(preview.previousAttempt.at)} did not go through.
-          {preview.previousAttempt.note ? ` Reason: ${preview.previousAttempt.note}` : ''} Gmail said the email was
-          not sent, so it is safe to try again.
+          An earlier try on {formatTime(preview.previousAttempt.at)} did not send the email.
+          {preview.previousAttempt.note ? ` Reason: ${preview.previousAttempt.note}.` : ''} It is safe to try again.
         </p>
       )}
 
@@ -109,20 +107,11 @@ export default function SendPanel({ campaignId, outreachId, draftId, onSent, onC
         </div>
       )}
 
-      {error && (
-        <p role="alert" className="mt-3 text-red-700">
-          {error}
-        </p>
-      )}
-
       {preview.ready && !confirming && (
         <div className="mt-4">
           <button
             type="button"
-            onClick={() => {
-              setError('')
-              setConfirming(true)
-            }}
+            onClick={() => setConfirming(true)}
             className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
           >
             <Send className="size-4" aria-hidden="true" />
