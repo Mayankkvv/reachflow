@@ -81,7 +81,7 @@ Indexes: user + createdAt; user + resume.
 
 Unique index: user + campaign + contact. Index: user + contact. Deleted together with the contact or the campaign. Later collections (drafts, messages, follow-ups) must be deleted with it.
 
-### messages (`server/src/models/Message.js`, Step 25, issued, NOT yet verified)
+### messages (`server/src/models/Message.js`, Step 25, verified by the user; Step 26 adds event notes written when the user resolves an unclear send, no new fields)
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | user, outreach, campaign, contact, draft | ObjectId | yes | owner and what was sent |
@@ -106,7 +106,7 @@ The table below includes later additions to User.
 | User | account, password hash, master profile, encrypted integrations | | email |
 | Draft (Steps 21 and 22 verified, including `basedOnVersion`, `warnings`, `approval {hash, approvedAt, acknowledgedWarnings}`, `statusHistory`; the text of a version is never changed) | user, outreach, campaign, contact, version, status (`drafted`, `under-review`, `approved`, `scheduled`, `sent`, `skipped`; only `drafted` is used so far), source (`ai` or `user`), subject, body, `ai` record (model, promptVersion, personalizationReason, factsUsed with text, missingInfo, unsupportedClaims, warnings, token usage) | Outreach | user + outreach + version |
 | GmailAccount (Step 24, issued, not yet verified) | the connected Gmail address: user (unique), googleSub, email, `encryptedRefreshToken` (AES-256-GCM, `select:false`), scopes, status (`connected`, `needs-reconnect`), connectedAt, lastCheckedAt | User | user |
-| Message (Step 25, issued: see the messages table above) | one email: state, Gmail ids, audit events | Outreach, Draft | user + outreach + kind |
+| Message (Step 25, verified: see the messages table above) | one email: state, Gmail ids, audit events | Outreach, Draft | user + outreach + kind |
 | FollowUp | sequence, dueAt, status | Outreach, Draft | outreachId + sequence |
 | EmailEvent | replies, bounces | Outreach, Message | userId + gmailMessageId |
 

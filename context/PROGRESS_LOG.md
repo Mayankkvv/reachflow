@@ -154,8 +154,15 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported the step done, verified and pushed (output was not pasted into the chat)
 - Commit: not recorded
 
-## 2026-12-15, Phase 6, Step 25: send one approved email by hand (issued, awaiting results)
+## 2026-12-15, Phase 6, Step 25: send one approved email by hand
 - What: `Message` model (one row per person, unique index; created before Gmail is called); `send-preview` and `send` endpoints; MIME with the resume attached (nodemailer MailComposer); Gmail `messages.send` with outcomes sent / rejected / unknown; draft status and stage set to `sent`; send panel on the draft page with a separate confirmation; Message rows deleted with their contact or campaign
 - Files: server/{package.json,src/models/Message.js,src/services/{google,mime,send,campaign,contact}.service.js,src/controllers/send.controller.js,src/validators/send.validator.js,src/routes/campaign.routes.js,src/middleware/rateLimit.js,tests/{setup,send,google}.test.js}; client/src/{api/send.js,components/SendPanel.jsx,pages/DraftPage.jsx}
-- Checked by Claude (fake Google, fake Gmail and in-memory database only; never the real Google or Atlas): server 18 suites, 273 tests; six deliberate breaks of the code (unknown treated as failed, approval check removed, timeout treated as refused, 5xx treated as refused, Gmail called before the slot is taken, confirm not required) each made tests fail; real Mongoose cast and validation of the Message create and update shapes; client lint and build; real-browser run of the whole flow incl. phone width. Not yet run by the user against real Gmail
+- Checked by Claude (fake Google, fake Gmail and in-memory database only; never the real Google or Atlas): server 18 suites, 273 tests; six deliberate breaks of the code (unknown treated as failed, approval check removed, timeout treated as refused, 5xx treated as refused, Gmail called before the slot is taken, confirm not required) each made tests fail; real Mongoose cast and validation of the Message create and update shapes; client lint and build; real-browser run of the whole flow incl. phone width. Not run by Claude against real Gmail
+- Tests: user reported the step done and pushed (output was not pasted into the chat)
+- Commit: not recorded
+
+## 2026-12-15, Phase 6, Step 26: resolve unknown sends (issued, awaiting results)
+- What: `GET .../delivery` (what happened to the person's email; also repairs draft and stage after a send) and `POST .../delivery/resolve` (the user checked the Gmail Sent folder and says `sent` or `not-sent`, with `confirm: true`; a record in `sending` can only be resolved after 5 minutes); the draft page freezes the draft while a send is `sending`, `unknown` or `sent` and shows a Sent-folder panel; the send panel's earlier-try text no longer says "Gmail said"
+- Files: server/{src/services/{delivery,send}.service.js,src/controllers/delivery.controller.js,src/validators/delivery.validator.js,src/routes/campaign.routes.js,tests/delivery.test.js}; client/src/{api/delivery.js,components/{DeliveryPanel,SendPanel}.jsx,pages/DraftPage.jsx}
+- Checked by Claude (fake Google, fake Gmail and in-memory database only): server 19 suites, 300 tests; six deliberate breaks of the code each made tests fail; real Mongoose cast of the new update shapes; client lint and build; real-browser runs of the Step 23, 24, 25 and 26 flows
 - Commit: not recorded

@@ -1,16 +1,16 @@
 # Next steps
 
-- **Phase:** 6, Gmail. **Current step:** 25, send ONE approved email by hand (issued, awaiting results).
-- **Exact next task:** user runs `npm install nodemailer@^10.6.7` in `server/`, replaces the listed files, runs `npm test` (expect 18 suites, 273 tests), then sends ONE email to their own second address from the draft page (Gmail connected first) and shares results.
-- **Prerequisites:** Step 24 committed (done); Gmail connected on the Gmail page; a second email address the user owns; one contact with that address, a campaign with a resume, one approved draft.
-- **Files:** server/{package.json,src/models/Message.js,src/services/{google,mime,send,campaign,contact}.service.js,src/controllers/send.controller.js,src/validators/send.validator.js,src/routes/campaign.routes.js,src/middleware/rateLimit.js,tests/{setup,send,google}.test.js}; client/src/{api/send.js,components/SendPanel.jsx,pages/DraftPage.jsx}
-- **Expected:** the mail arrives in the second address with the resume attached; the draft page says "This email was sent"; the person's stage is Sent; one `messages` document with status `sent`, events `sending, sent`; sending again is refused.
+- **Phase:** 6, Gmail. **Current step:** 26, resolve unknown sends (issued, awaiting results). Phase 6 is complete once it is verified.
+- **Exact next task:** user replaces the listed files and runs `npm test` (expect 19 suites, 300 tests). To see the Sent-folder panel with a real unclear result, the user temporarily sets `SEND_TIMEOUT_MS` to 1 in `google.service.js`, sends to a second test contact (their own address), checks the Sent folder, answers in the panel, then restores 30_000 (recipe in the Step 26 message).
+- **Prerequisites:** Step 25 committed (done: user reported it pushed).
+- **Files:** server/{src/services/{delivery,send}.service.js,src/controllers/delivery.controller.js,src/validators/delivery.validator.js,src/routes/campaign.routes.js,tests/delivery.test.js}; client/src/{api/delivery.js,components/{DeliveryPanel,SendPanel}.jsx,pages/DraftPage.jsx}
+- **Expected:** a person whose send was unclear shows the Sent-folder panel; "sent" settles it (stage Sent), "not sent" re-opens the draft; the message record keeps events with a note from the user.
 
-## Rest of Phase 6 (plan, not final)
-26. Resolve `unknown` and stale `sending` rows (look in the Sent folder, mark sent or allow a retry), sent-mail view, repair of draft/stage after a send, explain blocked states on the page.
+## Before Phase 7
+Decide D-041 (opt-out sentence) and re-read Gmail's current sender requirements for volume.
 
 ## Later phases
-7. Queue: Redis, BullMQ, scheduling, limits, windows, retries, reconciliation. Decide the opt-out sentence first (D-041)
+7. Queue: Redis, BullMQ, scheduling, windows, daily limits, delays, retries, reconciliation (a queued job must use the same claim-before-send and unknown-outcome rules)
 8. Replies: polling, classification, status updates, cancel follow-ups. Needs a read permission (restricted scope), asked for later as an extra consent (D-032)
 9. Follow-ups: rules, drafts, approval, stop conditions
 10. Telegram, digest, pipeline, analytics

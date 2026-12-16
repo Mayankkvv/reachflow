@@ -133,13 +133,21 @@ Rules: `drafted` to `under-review` to `approved` only; `approved` to `under-revi
 
 Limit: 30 requests per user per 15 minutes (not on the callback). Files: `routes/gmail.routes.js`, `controllers/gmail.controller.js`, `services/{google,gmail}.service.js`, `utils/tokenCrypto.js`, `models/GmailAccount.js`.
 
-### Sending (Step 25, issued, NOT yet verified; login cookie required; the campaign must be active)
+### Sending (Step 25, verified by the user; login cookie required; the campaign must be active)
 | Endpoint | Success | Errors |
 |---|---|---|
 | GET /api/campaigns/:id/outreach/:outreachId/drafts/:draftId/send-preview (sends nothing) | 200 `data.preview`: `{ ready, problems[], from, to, subject, attachment: { fileName, size } or null, previousAttempt: { at, note } or null }` | 401, 404 |
 | POST /api/campaigns/:id/outreach/:outreachId/drafts/:draftId/send, body `{ "confirm": true }` and the client header. THIS SENDS A REAL EMAIL | 201 `data.sent`: `{ status, sentAt, from, to, subject, attachment }` | 400 (no `confirm: true`, extra fields), 401, 403, 404, 409 (`errors[].message` lists the problems; also a second send), 429 (20 per user per 15 minutes), 502 (Gmail refused: nothing was sent, can retry; or outcome unknown: may have been sent, check the Sent folder, not retried) |
 
 Rules: only the newest draft version, with draft and outreach stage `approved` and a matching approval fingerprint; contact active and not on Do Not Contact; no placeholder text or line break in the subject; Gmail connected with the send permission; the campaign's resume must still exist (attached when the campaign has one). One email per person: the `Message` row is created before Gmail is called. Files: `routes/campaign.routes.js`, `controllers/send.controller.js`, `services/{send,mime,google}.service.js`, `validators/send.validator.js`, `models/Message.js`.
+
+### Delivery check (Step 26, issued, NOT yet verified; login cookie required; POST also needs the client header)
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/campaigns/:id/outreach/:outreachId/delivery (also repairs a person whose email was recorded as sent but whose draft or stage still say `approved`) | 200 `data.delivery`: `null` (nothing was tried) or `{ status (sending, sent, failed, unknown), from, to, subject, sentAt, at, needsCheck, inProgress, canResolve }`. Never the Gmail ids | 401, 404 |
+| POST /api/campaigns/:id/outreach/:outreachId/delivery/resolve, body `{ "outcome": "sent" \| "not-sent", "confirm": true }`. Changes ReachFlow's record only; sends nothing | 200 `data.delivery` | 400 (bad body), 401, 403, 404 (nothing was tried), 409 (already settled; a send still in progress; just updated), 429 (30 per user per 15 minutes) |
+
+Rules: only a record that says `unknown`, or `sending` for more than 5 minutes, can be resolved. `sent` records it as sent (note: you confirmed it was sent) and sets the draft and the person to `sent`; no Gmail ids exist for it. `not-sent` makes the record `failed`, so the user may send again on the same record. Files: `controllers/delivery.controller.js`, `services/delivery.service.js`, `validators/delivery.validator.js`.
 
 ## Response format
 `{ success, message?, data? }`
