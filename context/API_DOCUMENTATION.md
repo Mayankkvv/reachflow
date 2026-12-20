@@ -160,7 +160,7 @@ All need a login and the `X-ReachFlow-Client` header. 60 requests per user per 1
 
 Files: `routes/queue.routes.js`, `controllers/queue.controller.js`, `services/queue.service.js`, `queues/{outreachQueue,processors}.js`, `config/redis.js`. A finished ping is kept for one hour.
 
-## Scheduling (Step 28, issued; not yet verified by the user)
+## Scheduling (Step 28, verified; used by the Step 29 screen)
 Needs a login and the `X-ReachFlow-Client` header on changes. Nothing is sent by these routes: the worker sends at the chosen time, after the same checks as Send.
 
 | Endpoint | Success | Errors |

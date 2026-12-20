@@ -5,11 +5,13 @@ import { getCampaign } from '../api/campaigns.js'
 import { getDelivery } from '../api/delivery.js'
 import { editDraft, generateDraft, listDrafts, setDraftStatus } from '../api/drafts.js'
 import { readApiError } from '../api/errors.js'
+import { getSchedule } from '../api/schedule.js'
 import ApprovePanel from '../components/ApprovePanel.jsx'
 import DeliveryPanel from '../components/DeliveryPanel.jsx'
 import DraftEditor from '../components/DraftEditor.jsx'
 import DraftVersions from '../components/DraftVersions.jsx'
 import DraftView from '../components/DraftView.jsx'
+import SchedulePanel from '../components/SchedulePanel.jsx'
 import SendPanel from '../components/SendPanel.jsx'
 import { OUTREACH_STAGE_LABELS } from '../lib/campaignOptions.js'
 import { RELATIONSHIP_LABELS } from '../lib/contactOptions.js'
@@ -57,10 +59,11 @@ export default function DraftPage() {
 
     // What happened to the email is asked first: it also repairs a person whose email went out
     // but whose draft was not marked sent, so the drafts below already show the repaired state
-    getDelivery(id, outreachId, controller.signal)
-      .then((delivery) =>
+    // The schedule is asked next: it repairs a draft left frozen by a schedule that ended
+    Promise.all([getDelivery(id, outreachId, controller.signal), getSchedule(id, outreachId, controller.signal)])
+      .then(([delivery, schedule]) =>
         Promise.all([getCampaign(id, controller.signal), listDrafts(id, outreachId, controller.signal)]).then(
-          ([campaign, { person, drafts }]) => setResult({ key, campaign, person, drafts, delivery }),
+          ([campaign, { person, drafts }]) => setResult({ key, campaign, person, drafts, delivery, schedule }),
         ),
       )
       .catch((error) => {
@@ -100,7 +103,7 @@ export default function DraftPage() {
     )
   }
 
-  const { campaign, person, drafts, delivery } = data
+  const { campaign, person, drafts, delivery, schedule } = data
   const contact = person.contact
   const newest = drafts[0]
   const stage = person.stage
@@ -117,6 +120,13 @@ export default function DraftPage() {
       : contact.status !== 'active'
         ? 'This contact is archived. Make the contact active again to write or approve drafts.'
         : ''
+
+  // A new schedule can be made only for an approved draft that nothing has frozen
+  const canSchedule =
+    newest?.status === 'approved' && mode === 'view' && active && !blocked && !locked && stage === 'approved'
+  // A schedule that sent or could not be confirmed is shown by the sent banner or the Sent-folder panel
+  const scheduleSettled = schedule?.status === 'done' && ['sent', 'unknown'].includes(schedule.outcome)
+  const showSchedule = Boolean(newest) && !scheduleSettled && (canSchedule || ['scheduled', 'running'].includes(schedule?.status) || (Boolean(schedule) && !locked))
 
   const canGenerate = active && ['new', 'drafted'].includes(stage) && !blocked && !locked
   const canEdit = active && ['drafted', 'approved'].includes(stage) && Boolean(newest) && Boolean(contact) && !locked
@@ -188,6 +198,12 @@ export default function DraftPage() {
     reload()
   }
 
+  // The schedule was created or cancelled. Reload to show the new state
+  function handleScheduleChanged(text) {
+    setNotice({ ok: true, text })
+    reload()
+  }
+
   // The email went out. Reload to show the Sent state
   function handleSent() {
     setNotice({ ok: true, text: 'Email sent.' })
@@ -216,7 +232,7 @@ export default function DraftPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <BackLink id={id} />
-      <h1 className="mt-3 text-2xl font-bold wrap-break-words">{contact?.fullName ?? 'Deleted contact'}</h1>
+      <h1 className="mt-3 text-2xl font-bold break-words">{contact?.fullName ?? 'Deleted contact'}</h1>
       {contact && (
         <p className="mt-1 flex flex-wrap items-center gap-2 text-slate-600">
           {[contact.jobTitle, contact.company].filter(Boolean).join(' · ')}
@@ -396,6 +412,19 @@ export default function DraftPage() {
           draftId={newest.id}
           onSent={handleSent}
           onChanged={handleSendFailed}
+        />
+      )}
+
+      {showSchedule && (
+        <SchedulePanel
+          key={`schedule:${newest.id}`} // not just the draft id: the Send panel above already uses that
+          campaignId={id}
+          outreachId={outreachId}
+          draftId={newest.id}
+          schedule={schedule}
+          canSchedule={canSchedule}
+          onChanged={handleScheduleChanged}
+          onDone={reload}
         />
       )}
 
