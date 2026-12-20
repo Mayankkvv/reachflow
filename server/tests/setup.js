@@ -1,5 +1,6 @@
 import { Draft } from '../src/models/Draft.js';
 import { Message } from '../src/models/Message.js';
+import { Schedule } from '../src/models/Schedule.js';
 
 // Fake settings for tests only. Tests never read your real .env
 process.env.NODE_ENV = 'test';
@@ -21,3 +22,4 @@ process.env.TOKEN_ENCRYPTION_KEY = 'dGVzdC1vbmx5LWtleS10aGlydHktdHdvLWJ5dGVzISE=
 // replaces it with a spy to check that it really happens
 Draft.deleteMany = async () => ({ deletedCount: 0 });
 Message.deleteMany = async () => ({ deletedCount: 0 });
+Schedule.deleteMany = async () => ({ deletedCount: 0 });

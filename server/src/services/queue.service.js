@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createDiagnosticClient, logRedisError } from '../config/redis.js';
-import { JOB_PING } from '../queues/processors.js';
+import { JOB_PING, JOB_SEND } from '../queues/jobNames.js';
 import { getOutreachQueue } from '../queues/outreachQueue.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -114,4 +114,50 @@ export async function getPing(userId, jobId) {
     result: state === 'completed' ? job.returnvalue : null,
     failed: state === 'failed',
   };
+}
+
+// ---- Scheduled sends. The job is only a reminder: it carries two ids and nothing personal.
+// The schedule in MongoDB decides whether anything is sent (D-049)
+
+// Fails with 503 BEFORE anything is changed if the queue cannot take jobs right now
+export async function assertQueueReady() {
+  const queue = requireQueue();
+  try {
+    await withTimeout(queue.waitUntilReady());
+  } catch (error) {
+    logRedisError('queue ready', error);
+    throw unavailable();
+  }
+}
+
+// Adds the reminder for a schedule. The job id comes from the runId, so adding the same
+// schedule twice is harmless: BullMQ ignores a second job with the same id
+export async function enqueueSend({ _id, runId, sendAt }) {
+  const queue = requireQueue();
+  try {
+    await withTimeout(queue.waitUntilReady());
+    const delay = Math.max(0, new Date(sendAt).getTime() - Date.now());
+    await withTimeout(queue.add(JOB_SEND, { scheduleId: String(_id), runId }, { jobId: `send_${runId}`, delay }));
+  } catch (error) {
+    logRedisError('schedule', error);
+    throw unavailable();
+  }
+}
+
+// null when there is no such job; otherwise delayed, waiting, active, completed or failed
+export async function getSendJobState(runId) {
+  const queue = requireQueue();
+  const job = await withTimeout(queue.getJob(`send_${runId}`));
+  return job ? withTimeout(job.getState()) : null;
+}
+
+// Best effort. A job that is left behind is harmless: without a matching schedule it does nothing
+export async function removeSendJob(runId) {
+  try {
+    const queue = getOutreachQueue();
+    const job = queue ? await withTimeout(queue.getJob(`send_${runId}`)) : null;
+    await job?.remove();
+  } catch (error) {
+    logRedisError('remove job', error);
+  }
 }

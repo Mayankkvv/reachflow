@@ -98,8 +98,11 @@ Unique index: user + campaign + contact. Index: user + contact. Deleted together
 
 Indexes: unique user + outreach + kind (one email per person); user + campaign; user + contact; sparse user + gmailThreadId. Deleted with the contact or the campaign.
 
+### schedules (`server/src/models/Schedule.js`, Step 28, issued)
+One row per person (`user`, `outreach`, `kind: 'initial'`), reused when the person is scheduled again; unique index on those three. Fields: `campaign`, `contact`, `draft`, `draftVersion` (copied), `sendAt`, `status` (scheduled, running, done, cancelled, missed), `runId` (new on every scheduling; the Redis job id is `send_<runId>`), `outcome` (sent, refused, unknown, blocked), `note` (max 200, no text or secrets), `startedAt`, `events[{ status, at, note }]` (only ever added to). Other indexes: `{ status, sendAt }` (worker), `{ user, campaign }`, `{ user, contact }`. Deleted with its contact or campaign.
+
 ## Redis (Step 27; not MongoDB)
-BullMQ keys start with `reachflow:outreach:` (jobs, wait list, counts). Redis holds only job signals, never the truth about approval, Do Not Contact or whether an email was sent (D-049). No new MongoDB collection in Step 27.
+BullMQ keys start with `reachflow:outreach:` (jobs, wait list, counts). Redis holds only job signals (since Step 28: `send_<runId>` reminders carrying two ids), never the truth about approval, Do Not Contact or whether an email was sent (D-049). No new MongoDB collection in Step 27.
 
 ## Planned
 The table below includes later additions to User.

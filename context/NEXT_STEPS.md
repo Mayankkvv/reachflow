@@ -1,16 +1,20 @@
 # Next steps
 
-- **Phase:** 7, Queue. **Current step:** 27, queue foundation (issued, awaiting results). Nothing is sent by this step.
-- **Exact next task:** user installs a local Redis (Memurai Developer, SETUP_GUIDE.md), adds `REDIS_URL` to `server/.env`, copies the Step 27 files, adds two scripts to `server/package.json`, runs `npm install bullmq ioredis`, then `npm test` (expect 22 suites, 342 tests), `npm run queue:check`, and the Postman checks with `npm run worker` running and stopped.
-- **Prerequisites:** Step 26 committed (done: user reported it done).
-- **Files:** server/{package.json,src/config/{env,redis}.js,src/queues/{outreachQueue,processors}.js,src/services/queue.service.js,src/controllers/queue.controller.js,src/routes/queue.routes.js,src/middleware/rateLimit.js,src/app.js,src/server.js,src/worker.js,scripts/check-queue.mjs,tests/{queue,queueOff,queueConfig}.test.js}
-- **Expected:** `GET /api/queue` shows connected counts and `noeviction`; a ping stays `waiting` without the worker and becomes `completed` with it; with Redis stopped the API answers 503 at once and recovers when Redis returns.
+- **Phase:** 7, Queue. **Current step:** 28, schedule one approved email (server side; issued, awaiting results). This step CAN send a real email, at the time the user chooses, to the user's own second address.
+- **Exact next task:** user copies the Step 28 files, runs `npm test` (expect 23 suites, 418 tests), starts `npm run dev` and `npm run worker`, then in Postman: schedule an approved draft for a test contact (the user's own plus-address) 3 minutes ahead, read the schedule, cancel it, schedule again, wait, and check the Gmail Sent folder.
+- **Prerequisites:** Step 27 committed (done: user reported it working). The draft must be approved, Gmail connected, Redis running.
+- **Files:** server/{src/models/Schedule.js,src/queues/{jobNames,processors}.js,src/services/{schedule,queue,send,delivery,campaign,contact}.service.js,src/validators/schedule.validator.js,src/controllers/schedule.controller.js,src/routes/campaign.routes.js,src/worker.js,tests/{schedule,setup,delivery,queueConfig,queue}.test.js}
+- **Expected:** a scheduled draft shows status `scheduled` and cannot be edited; cancelling hands it back as `approved`; the worker window prints `Job send_... (send) completed: sent`; the email appears in Gmail Sent once; the schedule says `done` / `sent`.
 
-## Before sending from the queue (next Phase 7 steps)
-Decide D-041 (opt-out sentence) and re-read Gmail's current sender requirements. Decide whether to confirm D-046 to D-049 (still Proposed).
+## Before Step 30 (sending window and daily limits)
+Decide D-041 (opt-out sentence) and re-read Gmail's current sender requirements. Decide whether to confirm D-047 (production Redis) in Phase 11, and D-050 to D-054 once Step 28 is verified.
+
+## Next steps (plan)
+- 29: scheduling screen on the draft page (pick a time, confirm, see the status, cancel) and a worker/queue status hint
+- 30: sending windows (days and hours) and a daily limit, checked by the worker at send time; a due email outside the window waits for the next one
+- 31: delays between sends and a campaign view of everything scheduled
 
 ## Later phases
-7. Queue (continued): a send job that re-checks everything and uses the same claim-before-send and unknown-outcome rules; scheduling, windows, daily limits, delays; reconciliation and rebuilding jobs from MongoDB (KI-044)
 8. Replies: polling, classification, status updates, cancel follow-ups. Needs a read permission (restricted scope), asked for later as an extra consent (D-032)
 9. Follow-ups: rules, drafts, approval, stop conditions
 10. Telegram, digest, pipeline, analytics

@@ -229,7 +229,7 @@ describe('GET /api/queue/ping/:jobId', () => {
   });
 
   it('only shows jobs of type ping', async () => {
-    expect((await lookup(job({ name: 'send' }))).status).toBe(404);
+    expect((await lookup(job({ name: 'mystery' }))).status).toBe(404);
   });
 
   it('does not even ask Redis for ids of the wrong shape', async () => {

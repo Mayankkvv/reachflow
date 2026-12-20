@@ -13,6 +13,11 @@ import {
   updateOutreachDraft,
 } from '../controllers/draft.controller.js';
 import { getOutreachDelivery, resolveOutreachDelivery } from '../controllers/delivery.controller.js';
+import {
+  cancelOutreachSchedule,
+  createOutreachSchedule,
+  getOutreachSchedule,
+} from '../controllers/schedule.controller.js';
 import { previewSend, sendOutreachDraft } from '../controllers/send.controller.js';
 import {
   getCampaignOutreach,
@@ -24,6 +29,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { validate, validateQuery } from '../middleware/validate.js';
 import { campaignQuerySchema, campaignSchema } from '../validators/campaign.validator.js';
 import { resolveSchema } from '../validators/delivery.validator.js';
+import { scheduleSchema } from '../validators/schedule.validator.js';
 import { draftStatusSchema, editDraftSchema } from '../validators/draft.validator.js';
 import { linkSchema, outreachQuerySchema } from '../validators/outreach.validator.js';
 import { sendSchema } from '../validators/send.validator.js';
@@ -75,5 +81,16 @@ router.post(
   validate(resolveSchema),
   resolveOutreachDelivery
 );
+
+// Scheduling. Nothing is sent by these routes: the worker sends at the chosen time, after the
+// same checks as Send. Cancelling is never rate limited: it can only stop an email
+router.get('/:id/outreach/:outreachId/schedule', getOutreachSchedule);
+router.post(
+  '/:id/outreach/:outreachId/drafts/:draftId/schedule',
+  sendLimiter,
+  validate(scheduleSchema),
+  createOutreachSchedule
+);
+router.delete('/:id/outreach/:outreachId/schedule', cancelOutreachSchedule);
 
 export default router;

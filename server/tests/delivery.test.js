@@ -158,9 +158,19 @@ describe('GET delivery', () => {
 
     expect(order).toEqual(['draft-updated', 'stage-updated']);
     expect(String(db.draftUpdate.filter._id)).toBe(DRAFT);
-    expect(db.draftUpdate.filter.status).toBe('approved'); // only an approved draft
-    expect(db.stageUpdate.filter).toMatchObject({ stage: 'approved' }); // only from approved
+    // only a draft that is approved, or scheduled (a worker sent it), is moved to sent
+    expect(db.draftUpdate.filter.status).toEqual({ $in: ['approved', 'scheduled'] });
+    expect(db.stageUpdate.filter).toMatchObject({ stage: { $in: ['approved', 'scheduled'] } });
     expect(db.stageUpdate.update).toEqual({ $set: { stage: 'sent' } });
+  });
+
+  it('also repairs a person whose email was sent by a scheduled send', async () => {
+    db.message = message('sent', { extra: { sentAt: minutesAgo(3) } });
+    db.outreach.stage = 'scheduled'; // the worker sent it, but the update after the send failed
+
+    await check().expect(200);
+
+    expect(order).toEqual(['draft-updated', 'stage-updated']);
   });
 
   it('does not write anything when everything is already in step', async () => {

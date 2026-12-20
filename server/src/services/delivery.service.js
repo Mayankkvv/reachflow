@@ -15,10 +15,13 @@ const conflict = (message) => new AppError(409, message);
 // Both updates are conditional, so running them twice changes nothing the second time
 export async function syncAfterSend(userId, message, sentAt) {
   await Draft.findOneAndUpdate(
-    { _id: message.draft, user: userId, status: 'approved' },
+    { _id: message.draft, user: userId, status: { $in: ['approved', 'scheduled'] } },
     { $set: { status: 'sent' }, $push: { statusHistory: { status: 'sent', at: sentAt } } }
   );
-  await Outreach.updateOne({ _id: message.outreach, user: userId, stage: 'approved' }, { $set: { stage: 'sent' } });
+  await Outreach.updateOne(
+    { _id: message.outreach, user: userId, stage: { $in: ['approved', 'scheduled'] } },
+    { $set: { stage: 'sent' } }
+  );
 }
 
 const lastEventAt = (message) => message.events?.at(-1)?.at ?? message.updatedAt ?? null;
@@ -61,7 +64,7 @@ export async function getDelivery(userId, campaignId, outreachId) {
   const message = await Message.findOne({ user: userId, outreach: outreach._id, kind: 'initial' });
   if (!message) return null;
 
-  if (message.status === 'sent' && outreach.stage === 'approved') {
+  if (message.status === 'sent' && ['approved', 'scheduled'].includes(outreach.stage)) {
     try {
       await syncAfterSend(userId, message, message.sentAt ?? new Date());
     } catch (error) {

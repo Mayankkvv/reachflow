@@ -149,7 +149,7 @@ Rules: only the newest draft version, with draft and outreach stage `approved` a
 
 Rules: only a record that says `unknown`, or `sending` for more than 5 minutes, can be resolved. `sent` records it as sent (note: you confirmed it was sent) and sets the draft and the person to `sent`; no Gmail ids exist for it. `not-sent` makes the record `failed`, so the user may send again on the same record. Files: `controllers/delivery.controller.js`, `services/delivery.service.js`, `validators/delivery.validator.js`.
 
-## Queue (Step 27, issued; not yet verified by the user)
+## Queue (Step 27, verified by the user)
 All need a login and the `X-ReachFlow-Client` header. 60 requests per user per 15 minutes.
 
 | Endpoint | Success | Errors |
@@ -159,6 +159,17 @@ All need a login and the `X-ReachFlow-Client` header. 60 requests per user per 1
 | GET /api/queue/ping/:jobId | 200 `data`: `{ jobId, state (waiting, active, completed, failed), result (`{ pong, handledAt }` when completed, else null), failed }` | 401, 404 (not found, another user's job, wrong id shape, or not a ping), 429, 503 |
 
 Files: `routes/queue.routes.js`, `controllers/queue.controller.js`, `services/queue.service.js`, `queues/{outreachQueue,processors}.js`, `config/redis.js`. A finished ping is kept for one hour.
+
+## Scheduling (Step 28, issued; not yet verified by the user)
+Needs a login and the `X-ReachFlow-Client` header on changes. Nothing is sent by these routes: the worker sends at the chosen time, after the same checks as Send.
+
+| Endpoint | Success | Errors |
+|---|---|---|
+| GET /api/campaigns/:id/outreach/:outreachId/schedule | 200 `data.schedule`: `null` or `{ status (scheduled, running, done, cancelled, missed), sendAt, draftVersion, outcome (sent, refused, unknown, blocked, or null), note, canCancel, history: [{ status, at, note }] }`. Also puts a draft and person back to `approved` if an ended schedule left them frozen. Never returns ids or the run id | 401, 404 |
+| POST /api/campaigns/:id/outreach/:outreachId/drafts/:draftId/schedule, body `{ "sendAt": "2026-12-20T09:30:00+05:30", "confirm": true }` | 201 `data.schedule`. The draft and the person become `scheduled`; one delayed job is added | 400 (bad body; time less than 2 minutes or more than 7 days ahead), 401, 403, 409 (the same problems list as send-preview; already scheduled or running; the draft changed meanwhile), 429 (20 per user per 15 minutes, shared with Send), 503 (queue not set up or not ready: nothing was changed) |
+| DELETE /api/campaigns/:id/outreach/:outreachId/schedule | 200 `data.schedule` (`cancelled`); the draft and person go back to `approved`; the job is removed (best effort; it could not send anyway) | 401, 403, 404 (no schedule), 409 (running, done, cancelled or missed) |
+
+Worker result of a due schedule (`done` with `outcome`): `sent`; `refused` (Gmail said no, nothing sent); `unknown` (may have been sent, use the delivery check of Step 26); `blocked` (a safety check stopped it, for example Do Not Contact, edited text, Gmail disconnected; nothing sent). A schedule more than an hour late becomes `missed`. Files: `routes/campaign.routes.js`, `controllers/schedule.controller.js`, `services/schedule.service.js`, `validators/schedule.validator.js`, `models/Schedule.js`.
 
 ## Response format
 `{ success, message?, data? }`

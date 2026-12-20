@@ -63,7 +63,7 @@ describe('job rules', () => {
   });
 
   it('fails loudly on a job it does not know', async () => {
-    await expect(processOutreachJob({ name: 'send', data: {} })).rejects.toThrow('Unknown job type: send');
+    await expect(processOutreachJob({ name: 'mystery', data: {} })).rejects.toThrow('Unknown job type: mystery');
   });
 });
 
