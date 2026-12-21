@@ -118,7 +118,7 @@ export default function SchedulePanel({ campaignId, outreachId, draftId, schedul
           <p className="text-slate-600">
             Choose when to send. It must be between {MIN_MINUTES} minutes and {MAX_DAYS} days from now. The worker
             (<code>npm run worker</code>) must be running at that time, and ReachFlow checks everything again before
-            sending.
+            sending. Like every email, it ends with a short opt-out line.
           </p>
           <label htmlFor="send-at" className="mt-3 block font-medium">
             Send at

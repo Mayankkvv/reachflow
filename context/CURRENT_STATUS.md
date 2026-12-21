@@ -1,11 +1,11 @@
-# Current status (2026-12-20)
+# Current status (2026-12-21)
 
 Legend: Implemented / Verified / Partial / Not implemented / Blocked
 
 - **Phase:** 7, Queue (Phase 6, Gmail, is complete; Phases 1 to 5 are complete)
-- **Completed and verified:** Steps 1–28 (Phases 1 to 6, the queue foundation and scheduled sending of Phase 7; the user reported Step 27 working on 2026-12-16 and Step 28 on 2026-12-20: "all 418 tests passed of npm test everything done")
-- **Under development:** Step 29 (scheduling screen on the draft page: pick a time, confirm, see the status, cancel). Client side only; no server change. Instructions issued, awaiting results. Claude checked it in a real browser (Playwright, 28 checks) against an in-memory stand-in server with a real Redis, and re-ran the four older browser scripts (37, 23, 37 and 28 checks) with no change; never with real Gmail, Atlas or the real worker.
-- **Not started:** send windows and daily limits (rest of Phase 7); Phases 8–11
+- **Completed and verified:** Steps 1–29 (the scheduling screen was reported working on 2026-12-20: "everything worked"); Steps 1–28 (Phases 1 to 6, the queue foundation and scheduled sending of Phase 7; the user reported Step 27 working on 2026-12-16 and Step 28 on 2026-12-20: "all 418 tests passed of npm test everything done")
+- **Under development:** Step 30 (opt-out line added to every email, D-041). Server: `utils/optOut.js`, used by the send preview and the real send. Client: the Send panel shows the exact text. Instructions issued, awaiting results. Claude checked it with 423 server tests (23 suites), 2 deliberate breaks, and browser runs (send 38 checks, schedule 28 checks); never with real Gmail.
+- **Not started:** send windows (now Step 31) and daily limits (rest of Phase 7); Phases 8–11
 
 | Area | Status |
 |---|---|

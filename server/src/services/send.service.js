@@ -1,3 +1,4 @@
+import { withOptOut } from '../utils/optOut.js';
 import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
 import { Draft } from '../models/Draft.js';
@@ -113,6 +114,8 @@ export async function getSendPreview(userId, campaignId, outreachId, draftId) {
     from: gmail.account?.email ?? null,
     to: contact?.email ?? null,
     subject: draft.subject,
+    // The exact text that will go out: the approved text plus the opt-out line (D-041)
+    body: withOptOut(draft.body),
     attachment: resume ? { fileName: resume.fileName, size: resume.size } : null,
     // A clear refusal last time: it was not sent, and trying again is safe
     previousAttempt: existing?.status === 'failed' ? { at: last?.at ?? null, note: last?.note ?? '' } : null,
@@ -190,7 +193,7 @@ async function performSend(userId, { campaign, outreach, draft, contact, gmail, 
     from,
     to,
     subject: draft.subject,
-    body: draft.body,
+    body: withOptOut(draft.body),
     attachment: resume ? { fileName: resume.fileName, data: resume.data } : null,
   });
   const { accessToken } = await getAccessToken(userId);

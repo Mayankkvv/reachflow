@@ -84,6 +84,18 @@ export default function SendPanel({ campaignId, outreachId, draftId, onSent, onC
         </dd>
       </dl>
 
+      {preview.body && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-indigo-700">Read the exact text that will be sent</summary>
+          <pre className="mt-2 max-h-72 overflow-auto rounded-md border border-slate-200 bg-white p-3 font-sans whitespace-pre-wrap break-words text-slate-800">
+            {preview.body}
+          </pre>
+          <p className="mt-1 text-slate-600">
+            The last two lines are added by ReachFlow to every email. They let the person ask not to hear from you again.
+          </p>
+        </details>
+      )}
+
       {preview.previousAttempt && (
         <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900">
           An earlier try on {formatTime(preview.previousAttempt.at)} did not send the email.

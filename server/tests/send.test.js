@@ -9,6 +9,7 @@ import { GmailAccount } from '../src/models/GmailAccount.js';
 import { Message } from '../src/models/Message.js';
 import { Outreach } from '../src/models/Outreach.js';
 import { Resume } from '../src/models/Resume.js';
+import { OPT_OUT_LINE, withOptOut } from '../src/utils/optOut.js';
 import { Suppression } from '../src/models/Suppression.js';
 import { User } from '../src/models/User.js';
 import { sendLimiter } from '../src/middleware/rateLimit.js';
@@ -171,6 +172,7 @@ describe('GET send-preview', () => {
       from: 'me@gmail.com',
       to: 'asha@example.com',
       subject: 'Hello Asha',
+      body: `${db.draft.body}\n\n--\n${OPT_OUT_LINE}`,
       attachment: { fileName: 'Mayank-Resume.pdf', size: 1234 },
       previousAttempt: null,
     });
@@ -261,6 +263,7 @@ describe('POST send', () => {
     expect(mime).toContain('To: asha@example.com');
     expect(mime).toContain('Subject: Hello Asha');
     expect(mime).toContain('Hi Asha,');
+    expect(mime.replace(/=\r?\n/g, '')).toContain("If you'd rather not hear from me again");
     expect(mime).toMatch(/Content-Type: application\/pdf/);
     expect(mime).toContain('Mayank-Resume.pdf');
 
@@ -282,6 +285,22 @@ describe('POST send', () => {
   it('takes the send slot AFTER the token and BEFORE calling Gmail, and records the result last', async () => {
     await send().expect(201);
     expect(order).toEqual(['token', 'claimed', 'gmail', 'message-sent', 'draft-updated', 'stage-updated']);
+  });
+
+  it('puts the opt-out line once at the end, and the preview shows the same text', async () => {
+    const shown = (await preview().expect(200)).body.data.preview.body;
+    await send().expect(201);
+    const mime = rawMime().replace(/=\r?\n/g, '').replace(/=2C/g, ',').replace(/=27/g, "'");
+    expect(mime.split("just reply and let me know").length - 1).toBe(1);
+    expect(shown.endsWith(OPT_OUT_LINE)).toBe(true);
+    expect(mime).toContain('Thanks, Mayank');
+  });
+
+  it('does not change the stored draft or the approval', async () => {
+    const before = db.draft.body;
+    await send().expect(201);
+    expect(db.draft.body).toBe(before);
+    expect(db.message.approvalHash).toBe(db.draft.approval.hash);
   });
 
   it('sends no attachment when the campaign has no resume', async () => {
@@ -464,5 +483,18 @@ describe('send limit', () => {
     for (let i = 0; i < 20; i += 1) await send().expect(409);
     await send().expect(429);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('withOptOut', () => {
+  it('adds the line after a separator', () => {
+    expect(withOptOut('Hello\n')).toBe(`Hello\n\n--\n${OPT_OUT_LINE}`);
+  });
+  it('does not add it twice', () => {
+    const once = withOptOut('Hello');
+    expect(withOptOut(once)).toBe(once);
+  });
+  it('copes with an empty body', () => {
+    expect(withOptOut(undefined)).toBe(`\n\n--\n${OPT_OUT_LINE}`);
   });
 });

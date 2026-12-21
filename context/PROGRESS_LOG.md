@@ -183,9 +183,16 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported "all 418 tests passed of npm test everything done" (2026-12-20); the Postman and Gmail output was not pasted
 - Commit: not recorded
 
-## 2026-12-20, Phase 7, Step 29: scheduling screen (issued, awaiting results)
+## 2026-12-20, Phase 7, Step 29: scheduling screen (verified 2026-12-20)
 - What: a Schedule panel on the draft page. Choose a date and time (own time zone, sent as an ISO time with offset), refused in the page if under 2 minutes or over 7 days away, two-click confirm, then the waiting state with the time and a Cancel button; running, missed, cancelled, refused and blocked results are explained; history list; problems from the server (409) are listed. The Send panel stays for "send now". No server change.
 - Files: client/src/{api/schedule.js,components/SchedulePanel.jsx,lib/scheduleTime.js,pages/DraftPage.jsx}
 - Checked by Claude (in-memory stand-in server, real Redis 7.0.15, headless Chromium; never real Gmail, Atlas or the real worker): lint and build clean; 28 browser checks (bad times refused with no request, confirm and cancel, one row saved for the exact local time, Gmail not called, draft locked, reload keeps state, cancel, schedule again reuses the row, missed and running and refused shown, stale cancel shows the server message, send now still works once, Do Not Contact refused, no sideways scroll at 375 px); the four older browser scripts re-run with the same results (37, 23, 37, 28). Two real bugs were found and fixed on the way (a constant used before its declaration, and two panels sharing one React key, which drew the Send panel twice).
+- Tests: user reported "everything worked" (2026-12-20); output not pasted
+- Commit: not recorded
+
+## 2026-12-21, Phase 7, Step 30: opt-out line in every email (issued, awaiting results)
+- What: `withOptOut(body)` adds a blank line, `--` and one sentence at the end of every email, at send time only. The send preview returns the exact text, and the Send panel shows it. The draft, the approval and its fingerprint are unchanged. No one-click unsubscribe header (see D-055).
+- Files: server/{src/utils/optOut.js,src/services/send.service.js,tests/send.test.js}, client/src/components/{SendPanel,SchedulePanel}.jsx
+- Checked by Claude (fakes for Google, Gmail and MongoDB): server 23 suites, 423 tests; two deliberate breaks (line left out of the real email; line left out of the preview) each failed tests; browser runs: send 38 checks (including the email reaching Gmail with the line), schedule 28 checks.
 - Tests: awaiting the user
 - Commit: not recorded
