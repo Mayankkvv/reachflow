@@ -2,12 +2,12 @@
 
 **ReachFlow:** AI referral and outreach CRM for job seekers. Every email and follow-up needs explicit user approval; AI never invents facts.
 
-**Stack in use:** React + Vite, Node + Express 5 (ESM), Mongoose, MongoDB Atlas. JavaScript only. Tailwind, React Router, Axios, Lucide, Zod, Argon2id, Jest. Groq and Gmail sending in use. Redis + BullMQ queue and scheduled sending (Step 28 verified). Planned: Telegram.
+**Stack in use:** React + Vite, Node + Express 5 (ESM), Mongoose, MongoDB Atlas. JavaScript only. Tailwind, React Router, Axios, Lucide, Zod, Argon2id, Jest. Groq, Gmail sending and (Step 33) header-only Gmail reading in use. Redis + BullMQ queue and scheduled sending (Step 28 verified). Planned: Telegram.
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 7, Queue. **Last verified step:** 31 (sending hours and daily limit; user reported it working). **Current step:** 32 (gap between emails and the Scheduled page; issued, awaiting results). It is the last step of Phase 7.
-**Next after confirmation:** Phase 8, reply detection (first re-read the Gmail API docs on read scopes and the rules in the user's files about tracked threads) (sending window, daily limit; decide D-041 and re-read Gmail's sender requirements first). Decisions: D-032 to D-060 accepted except D-047; D-047 proposed.
+**Phase:** 8, Reply detection. **Last verified step:** 32 (gap between emails and the Scheduled page; user reported "done"). **Current step:** 33 (header-only Gmail read permission `gmail.metadata`, `Reply` record, manual "Check Gmail for replies" for one person; issued, awaiting results).
+**Next after confirmation:** Step 34, a polling worker job over tracked threads only; then Step 35, what a reply does. Decisions: D-032 to D-063 accepted except D-047; D-047 proposed.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.

@@ -204,9 +204,16 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported "everything worked" (2026-12-23); output not pasted
 - Commit: not recorded
 
-## 2026-12-23, Phase 7, Step 32: gap between emails and the Scheduled page (issued, awaiting results)
+## 2026-12-23, Phase 7, Step 32: gap between emails and the Scheduled page (verified 2026-12-23)
 - What: `minGapMinutes` in the sending settings (D-059), checked inside `loadSendContext` for scheduling, Send now and the worker; `GET /api/schedules` and a Scheduled page listing upcoming and recent emails with today's count (D-060).
 - Files: see NEXT_STEPS.md (server 4 new, 9 replaced; client 2 new, 5 replaced)
 - Checked by Claude (fakes for Google, Gmail and MongoDB; real Redis only for browser runs): server 26 suites, 518 tests; seven deliberate breaks (gap never checked, no worker slack, schedules ignored, own message counted, one-sided window, overview reading another user's contacts or schedules) each failed tests; browser: settings 33 checks (including the gap and the Scheduled page), schedule 28, send 38, drafts 37, gmail 23, resolve 28. One browser check was flaky once (it did not wait) and was fixed.
+- Tests: user reported "done" (2026-12-23); output not pasted
+- Commit: not recorded
+
+## 2026-12-23, Phase 8, Step 33: header-only Gmail read permission and a manual reply check (issued, awaiting results)
+- What: the Gmail connection now also asks for `gmail.metadata` (labels and headers, never the text; Google lists it as restricted, D-061). `canRead` in the public account. New `Reply` record (D-062). `POST .../replies/check` asks Gmail for ONE saved thread (`threads.get`, `format=metadata`, a short header list, no Subject) and stores what came back as `reply`, `auto-reply` or `bounce`; `GET .../replies` lists them. It changes nothing else (no stage, no follow-up, no Do Not Contact; D-063). A Replies panel on the person's page after the email is sent. Existing connections must disconnect and connect again.
+- Files: server/{src/services/{google,gmail,reply,contact,campaign}.service.js,src/models/Reply.js,src/utils/replyClassify.js,src/controllers/reply.controller.js,src/routes/campaign.routes.js,tests/{setup,google,gmail,reply,replyClassify}.test.js}, client/src/{api/replies.js,components/{RepliesPanel,DeliveryPanel}.jsx,pages/{DraftPage,GmailPage}.jsx}
+- Checked by Claude (fakes for Google, Gmail and MongoDB; real Redis only for browser runs): server 28 suites, 542 tests; seven deliberate breaks (own email counted as a reply, drafts counted, read permission not required, thread id not required, scope not requested, thread-not-found not handled, duplicates counted) each failed tests; browser: replies 20 checks, settings 33, schedule 28, send 38, drafts 37, gmail 23, resolve 28.
 - Tests: awaiting the user
 - Commit: not recorded

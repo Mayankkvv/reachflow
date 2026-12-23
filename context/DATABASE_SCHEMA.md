@@ -101,6 +101,9 @@ Indexes: unique user + outreach + kind (one email per person); user + campaign; 
 ### schedules (`server/src/models/Schedule.js`, Step 28, issued)
 One row per person (`user`, `outreach`, `kind: 'initial'`), reused when the person is scheduled again; unique index on those three. Fields: `campaign`, `contact`, `draft`, `draftVersion` (copied), `sendAt`, `status` (scheduled, running, done, cancelled, missed), `runId` (new on every scheduling; the Redis job id is `send_<runId>`), `outcome` (sent, refused, unknown, blocked), `note` (max 200, no text or secrets), `startedAt`, `events[{ status, at, note }]` (only ever added to). Other indexes: `{ status, sendAt }` (worker), `{ user, campaign }`, `{ user, contact }`. Deleted with its contact or campaign.
 
+### replies (`server/src/models/Reply.js`, Step 33, issued)
+`user`, `outreach`, `campaign`, `contact` (ids), `gmailThreadId`, `gmailMessageId`, `kind` (`reply`, `auto-reply`, `bounce`), `fromAddress`, `receivedAt`, `detectedAt`, timestamps. Unique on `{user, gmailMessageId}`. No subject, text or snippet (D-062). Deleted with the contact or the campaign. `gmailaccounts.scopes` may now include `gmail.metadata`.
+
 ## Redis (Step 27; not MongoDB)
 BullMQ keys start with `reachflow:outreach:` (jobs, wait list, counts). Redis holds only job signals (since Step 28: `send_<runId>` reminders carrying two ids), never the truth about approval, Do Not Contact or whether an email was sent (D-049). No new MongoDB collection in Step 27.
 

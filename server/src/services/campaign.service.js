@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Campaign } from '../models/Campaign.js';
 import { Draft } from '../models/Draft.js';
 import { Message } from '../models/Message.js';
+import { Reply } from '../models/Reply.js';
 import { Schedule } from '../models/Schedule.js';
 import { Outreach } from '../models/Outreach.js';
 import { Resume } from '../models/Resume.js';
@@ -115,4 +116,5 @@ export async function removeCampaign(userId, campaignId) {
   await Draft.deleteMany({ user: userId, campaign: campaign._id });
   await Message.deleteMany({ user: userId, campaign: campaign._id });
   await Schedule.deleteMany({ user: userId, campaign: campaign._id });
+  await Reply.deleteMany({ user: userId, campaign: campaign._id });
 }

@@ -86,9 +86,11 @@ export default function GmailPage() {
         Gmail
       </h1>
       <p className="mt-2 text-slate-600">
-        Connect the Gmail account ReachFlow sends from. ReachFlow asks only for permission to{' '}
-        <strong>send</strong> email as you. It cannot read your inbox, and it never sends anything you
-        have not approved.
+        Connect the Gmail account ReachFlow sends from. ReachFlow asks for permission to{' '}
+        <strong>send</strong> email as you, and to see the labels and headers (sender, delivery notices) of email
+        threads, never what a message says. Google treats that second permission as restricted because it covers
+        the headers of your whole mailbox, but ReachFlow only looks up the threads of emails it sent. It never
+        sends anything you have not approved.
       </p>
 
       {banner && (
@@ -156,6 +158,19 @@ export default function GmailPage() {
             {account.status === 'connected' && !account.canSend && (
               <p className="mt-2 text-sm text-amber-700">
                 The permission to send is missing. Connect again and leave it ticked.
+              </p>
+            )}
+
+            {account.status === 'connected' && account.canSend && !account.canRead && (
+              <p className="mt-2 text-sm text-amber-700">
+                Sending works. To let ReachFlow check for replies, disconnect and connect Gmail again, and leave the
+                permission to view email labels and headers ticked.
+              </p>
+            )}
+            {account.status === 'connected' && account.canRead && (
+              <p className="mt-2 text-sm text-slate-500">
+                Reply checking is allowed. ReachFlow reads only the sender and labels of email threads it started,
+                never what a message says.
               </p>
             )}
 

@@ -15,9 +15,26 @@ const SEND_TIMEOUT_MS = 30_000;
 const REFUSED_STATUSES = [400, 401, 403, 404, 413, 429];
 
 // "openid email" tells us which Gmail address was connected.
-// gmail.send is the ONLY Gmail permission asked for: it can send mail, not read it
+// gmail.send can send mail. gmail.metadata (Step 33) shows labels and headers (From, Auto-Submitted...)
+// but never the text of an email. Google lists gmail.metadata as a RESTRICTED permission, and it is
+// not limited to emails ReachFlow sent: the permission itself covers the whole mailbox's headers.
+// ReachFlow only asks Gmail about thread ids it saved when it sent an email (see reply.service.js)
 export const SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
-export const SCOPES = ['openid', 'email', SEND_SCOPE];
+export const READ_SCOPE = 'https://www.googleapis.com/auth/gmail.metadata';
+export const SCOPES = ['openid', 'email', SEND_SCOPE, READ_SCOPE];
+
+// The only headers asked for. No Subject and no body: they are not needed to tell a reply from
+// a bounce or an automatic answer
+const THREAD_HEADERS = [
+  'From',
+  'Content-Type',
+  'Auto-Submitted',
+  'Precedence',
+  'X-Failed-Recipients',
+  'X-Autoreply',
+  'X-Auto-Response-Suppress',
+];
+const THREAD_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/threads/';
 
 // A random value that ties the answer from Google to the person who started it
 export const newState = () => randomBytes(32).toString('base64url');
@@ -189,7 +206,60 @@ export function createGoogleClient({
       : { outcome: 'unknown', reason: `HTTP ${response.status}` };
   }
 
-  return { isConfigured, buildAuthUrl, exchangeCode, refreshAccessToken, revokeToken, sendMessage };
+  // Reads the labels and a few headers of ONE thread whose id ReachFlow saved earlier.
+  // Returns { found: false } if Gmail says the thread does not exist (deleted, or another account).
+  // Returns { found: true, messages: [{ id, labelIds, internalDate, headers }] }, header names lower-case.
+  // Throws for everything else, because "could not look" must never be shown as "no reply"
+  async function getThreadMetadata(accessToken, threadId) {
+    requireConfigured();
+
+    const query = new URLSearchParams({ format: 'metadata' });
+    for (const name of THREAD_HEADERS) query.append('metadataHeaders', name);
+
+    let response;
+    try {
+      response = await fetchFn(`${THREAD_URL}${encodeURIComponent(threadId)}?${query}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch {
+      throw new AppError(502, 'Could not reach Gmail. Try again');
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      // handled below
+    }
+
+    if (response.status === 404) return { found: false };
+    if (response.status === 401 || response.status === 403) {
+      const reason = String(data?.error?.errors?.[0]?.reason ?? data?.error?.status ?? `HTTP ${response.status}`).slice(0, 60);
+      console.error(`[google] thread read answered ${response.status} ${reason}`);
+      throw new AppError(409, 'Gmail did not allow reading replies. Disconnect and connect Gmail again, and leave every permission ticked');
+    }
+    if (!response.ok || !Array.isArray(data?.messages)) {
+      console.error(`[google] thread read answered ${response.status}`);
+      throw new AppError(502, 'Gmail did not answer. Try again');
+    }
+
+    const messages = data.messages
+      .filter((item) => item?.id)
+      .map((item) => ({
+        id: String(item.id),
+        labelIds: Array.isArray(item.labelIds) ? item.labelIds.map(String) : [],
+        internalDate: item.internalDate ? new Date(Number(item.internalDate)) : null,
+        headers: Object.fromEntries(
+          (item.payload?.headers ?? [])
+            .filter((header) => header?.name)
+            .map((header) => [String(header.name).toLowerCase(), String(header.value ?? '')])
+        ),
+      }));
+    return { found: true, messages };
+  }
+
+  return { isConfigured, buildAuthUrl, exchangeCode, refreshAccessToken, revokeToken, sendMessage, getThreadMetadata };
 }
 
 // The client the app uses, built from server/.env
@@ -201,3 +271,4 @@ export const exchangeCode = client.exchangeCode;
 export const refreshAccessToken = client.refreshAccessToken;
 export const revokeToken = client.revokeToken;
 export const sendMessage = client.sendMessage;
+export const getThreadMetadata = client.getThreadMetadata;

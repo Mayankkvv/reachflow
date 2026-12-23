@@ -1,7 +1,7 @@
 import { GmailAccount } from '../models/GmailAccount.js';
 import { AppError } from '../utils/AppError.js';
 import { decryptToken, encryptToken } from '../utils/tokenCrypto.js';
-import { SEND_SCOPE, isGoogleConfigured, refreshAccessToken, revokeToken } from './google.service.js';
+import { READ_SCOPE, SEND_SCOPE, isGoogleConfigured, refreshAccessToken, revokeToken } from './google.service.js';
 
 // What the browser may see. Never the token, encrypted or not
 function toPublicAccount(account) {
@@ -9,6 +9,8 @@ function toPublicAccount(account) {
     email: account.email,
     status: account.status,
     canSend: account.scopes.includes(SEND_SCOPE),
+    // Added in Step 33. Connections made before it show false until Gmail is connected again
+    canRead: account.scopes.includes(READ_SCOPE),
     connectedAt: account.connectedAt,
     lastCheckedAt: account.lastCheckedAt ?? null,
   };

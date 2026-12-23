@@ -1,5 +1,6 @@
 import { Draft } from '../src/models/Draft.js';
 import { Message } from '../src/models/Message.js';
+import { Reply } from '../src/models/Reply.js';
 import { Schedule } from '../src/models/Schedule.js';
 import { SendSettings } from '../src/models/SendSettings.js';
 
@@ -24,6 +25,7 @@ process.env.TOKEN_ENCRYPTION_KEY = 'dGVzdC1vbmx5LWtleS10aGlydHktdHdvLWJ5dGVzISE=
 Draft.deleteMany = async () => ({ deletedCount: 0 });
 Message.deleteMany = async () => ({ deletedCount: 0 });
 Schedule.deleteMany = async () => ({ deletedCount: 0 });
+Reply.deleteMany = async () => ({ deletedCount: 0 });
 
 // Sending hours and the daily limit read three more collections. By default the tests see settings
 // that never get in the way (every day, all day, limit 50) and nothing sent yet, so no test depends

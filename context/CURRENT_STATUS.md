@@ -2,10 +2,10 @@
 
 Legend: Implemented / Verified / Partial / Not implemented / Blocked
 
-- **Phase:** 7, Queue (Phase 6, Gmail, is complete; Phases 1 to 5 are complete)
-- **Completed and verified:** Steps 1–31 (sending hours and daily limit reported working on 2026-12-23: "everything worked"); Steps 1–30 (the opt-out line was reported working on 2026-12-21: "everything worked, all test cases passed"); Steps 1–29 (the scheduling screen was reported working on 2026-12-20: "everything worked"); Steps 1–28 (Phases 1 to 6, the queue foundation and scheduled sending of Phase 7; the user reported Step 27 working on 2026-12-16 and Step 28 on 2026-12-20: "all 418 tests passed of npm test everything done")
-- **Under development:** Step 32 (minimum gap between emails, and a Scheduled overview page). Server: `minGapMinutes` setting, `countNearby`, `GET /api/schedules`. Client: gap field, Scheduled page. Instructions issued, awaiting results. Claude checked it with 26 suites / 518 tests, 7 deliberate breaks, and browser runs (settings 33, schedule 28, send 38, drafts 37, gmail 23, resolve 28 checks); never with real Gmail, Atlas or the real worker.
-- **Not started:** Phase 8 (reply detection) and daily limits (rest of Phase 7); Phases 8–11
+- **Phase:** 8, Reply detection (Phase 7, Queue, is complete; Phases 1 to 6 are complete)
+- **Completed and verified:** Steps 1–32 (gap between emails and the Scheduled page reported working on 2026-12-23: "done"); Steps 1–31 (sending hours and daily limit reported working on 2026-12-23: "everything worked"); Steps 1–30 (the opt-out line was reported working on 2026-12-21: "everything worked, all test cases passed"); Steps 1–29 (the scheduling screen was reported working on 2026-12-20: "everything worked"); Steps 1–28 (Phases 1 to 6, the queue foundation and scheduled sending of Phase 7; the user reported Step 27 working on 2026-12-16 and Step 28 on 2026-12-20: "all 418 tests passed of npm test everything done")
+- **Under development:** Step 33 (first step of Phase 8): the header-only Gmail read permission (`gmail.metadata`, D-061), a `Reply` record (D-062) and a manual "Check Gmail for replies" for one person who was emailed. Instructions issued, awaiting results. Claude checked it with 28 suites / 542 tests, 7 deliberate breaks, and browser runs (replies 20 checks; settings 33, schedule 28, send 38, drafts 37, gmail 23, resolve 28 re-run); never with real Gmail, Atlas or the real worker.
+- **Not started:** automatic reply polling (Step 34) and what a reply does (Step 35: stop follow-ups, stage `replied`, notification, Do Not Contact suggestion); Phases 9–11
 
 | Area | Status |
 |---|---|

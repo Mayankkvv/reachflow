@@ -51,7 +51,7 @@ export default function DeliveryPanel({ delivery, campaignId, outreachId, onReso
       </p>
       <p className="mt-2">
         The email to {delivery.to} (subject: &ldquo;{delivery.subject}&rdquo;) may or may not have been sent
-        {delivery.at ? ` around ${formatTime(delivery.at)}` : ''}. ReachFlow will not send it again by itself, and it cannot look inside
+        {delivery.at ? ` around ${formatTime(delivery.at)}` : ''}. ReachFlow will not send it again by itself, and it does not search through
         your mailbox, so please check:
       </p>
       <ol className="mt-2 list-decimal space-y-1 pl-5">

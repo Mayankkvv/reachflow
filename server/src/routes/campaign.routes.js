@@ -18,6 +18,7 @@ import {
   createOutreachSchedule,
   getOutreachSchedule,
 } from '../controllers/schedule.controller.js';
+import { checkOutreachReplies, getOutreachReplies } from '../controllers/reply.controller.js';
 import { previewSend, sendOutreachDraft } from '../controllers/send.controller.js';
 import {
   getCampaignOutreach,
@@ -92,5 +93,10 @@ router.post(
   createOutreachSchedule
 );
 router.delete('/:id/outreach/:outreachId/schedule', cancelOutreachSchedule);
+
+// Replies (Step 33). Reading what was found is free. Checking asks Gmail about ONE saved thread,
+// so it is rate limited like the other Gmail calls. Neither route sends or changes anything else
+router.get('/:id/outreach/:outreachId/replies', getOutreachReplies);
+router.post('/:id/outreach/:outreachId/replies/check', gmailLimiter, checkOutreachReplies);
 
 export default router;

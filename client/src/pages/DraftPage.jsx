@@ -11,6 +11,7 @@ import DeliveryPanel from '../components/DeliveryPanel.jsx'
 import DraftEditor from '../components/DraftEditor.jsx'
 import DraftVersions from '../components/DraftVersions.jsx'
 import DraftView from '../components/DraftView.jsx'
+import RepliesPanel from '../components/RepliesPanel.jsx'
 import SchedulePanel from '../components/SchedulePanel.jsx'
 import SendPanel from '../components/SendPanel.jsx'
 import { OUTREACH_STAGE_LABELS } from '../lib/campaignOptions.js'
@@ -434,6 +435,8 @@ export default function DraftPage() {
           {sentAt ? ` on ${formatTime(sentAt)}` : ''}. It cannot be sent again.
         </p>
       )}
+
+      {newest?.status === 'sent' && <RepliesPanel campaignId={id} outreachId={outreachId} />}
 
       <DraftVersions drafts={drafts.slice(1)} />
     </div>

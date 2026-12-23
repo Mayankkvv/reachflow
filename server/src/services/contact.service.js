@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
 import { Draft } from '../models/Draft.js';
 import { Message } from '../models/Message.js';
+import { Reply } from '../models/Reply.js';
 import { Schedule } from '../models/Schedule.js';
 import { Outreach } from '../models/Outreach.js';
 import { AppError } from '../utils/AppError.js';
@@ -130,6 +131,7 @@ export async function removeContact(userId, contactId) {
   await Draft.deleteMany({ user: userId, contact: contact._id });
   await Message.deleteMany({ user: userId, contact: contact._id });
   await Schedule.deleteMany({ user: userId, contact: contact._id });
+  await Reply.deleteMany({ user: userId, contact: contact._id });
 }
 
 export async function markDoNotContact(userId, contactId, reason) {

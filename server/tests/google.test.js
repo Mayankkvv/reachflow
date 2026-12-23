@@ -17,7 +17,7 @@ const make = (fetchFn) => createGoogleClient({ ...config, fetchFn });
 const sent = (fetchFn) => Object.fromEntries(fetchFn.mock.calls[0][1].body);
 
 describe('building the consent address', () => {
-  it('asks for offline access, consent, the state and only the send permission', () => {
+  it('asks for offline access, consent, the state, the send permission and the header-only read permission', () => {
     const url = new URL(make(jest.fn()).buildAuthUrl('abc123'));
 
     expect(url.origin + url.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
@@ -27,7 +27,11 @@ describe('building the consent address', () => {
     expect(url.searchParams.get('access_type')).toBe('offline');
     expect(url.searchParams.get('prompt')).toBe('consent');
     expect(url.searchParams.get('state')).toBe('abc123');
-    expect(url.searchParams.get('scope')).toBe('openid email https://www.googleapis.com/auth/gmail.send');
+    expect(url.searchParams.get('scope')).toBe(
+      'openid email https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.metadata'
+    );
+    // Never the permissions that can read the text of emails
+    expect(url.searchParams.get('scope')).not.toMatch(/readonly|modify|mail\.google\.com|compose/);
     expect(url.toString()).not.toContain(config.clientSecret);
   });
 
@@ -205,5 +209,70 @@ describe('sending one message', () => {
   it('refuses when Gmail is not set up', async () => {
     const client = createGoogleClient({ clientId: null, clientSecret: null, redirectUri: null });
     await expect(client.sendMessage('at', RAW)).rejects.toThrow('not set up');
+  });
+});
+
+describe('reading one thread (Step 33)', () => {
+  const thread = (extra = {}) => ({
+    id: 'th-1',
+    messages: [
+      {
+        id: 'm-1',
+        labelIds: ['SENT'],
+        internalDate: '1766000000000',
+        payload: { headers: [{ name: 'From', value: 'Me <me@gmail.com>' }] },
+      },
+      {
+        id: 'm-2',
+        labelIds: ['INBOX'],
+        internalDate: '1766003600000',
+        payload: { headers: [{ name: 'From', value: 'Asha <asha@example.com>' }, { name: 'Auto-Submitted', value: 'auto-replied' }] },
+      },
+    ],
+    ...extra,
+  });
+
+  it('asks for one thread with metadata format and only the listed headers, and reads them lower-case', async () => {
+    const fetchFn = jest.fn(async () => answer(thread()));
+    const result = await make(fetchFn).getThreadMetadata('at-123', 'th/1');
+
+    const [url, init] = fetchFn.mock.calls[0];
+    const parsed = new URL(url);
+    expect(parsed.origin + parsed.pathname).toBe('https://gmail.googleapis.com/gmail/v1/users/me/threads/th%2F1');
+    expect(parsed.searchParams.get('format')).toBe('metadata');
+    const asked = parsed.searchParams.getAll('metadataHeaders');
+    expect(asked).toContain('From');
+    expect(asked).toContain('Auto-Submitted');
+    // Never the subject or anything that shows the text
+    expect(asked).not.toContain('Subject');
+    expect(parsed.searchParams.has('q')).toBe(false);
+    expect(init.headers.Authorization).toBe('Bearer at-123');
+
+    expect(result.found).toBe(true);
+    expect(result.messages).toHaveLength(2);
+    expect(result.messages[1]).toMatchObject({ id: 'm-2', labelIds: ['INBOX'] });
+    expect(result.messages[1].headers['auto-submitted']).toBe('auto-replied');
+    expect(result.messages[1].internalDate.getTime()).toBe(1766003600000);
+  });
+
+  it('says found: false for a thread Gmail does not have', async () => {
+    const fetchFn = jest.fn(async () => answer({ error: { status: 'NOT_FOUND' } }, 404));
+    expect(await make(fetchFn).getThreadMetadata('at', 'th')).toEqual({ found: false });
+  });
+
+  it('throws (never "no reply") when Gmail refuses, fails or cannot be reached', async () => {
+    const refused = jest.fn(async () => answer({ error: { status: 'PERMISSION_DENIED' } }, 403));
+    await expect(make(refused).getThreadMetadata('at', 'th')).rejects.toMatchObject({ status: 409 });
+
+    const broken = jest.fn(async () => answer({}, 500));
+    await expect(make(broken).getThreadMetadata('at', 'th')).rejects.toMatchObject({ status: 502 });
+
+    const noMessages = jest.fn(async () => answer({ id: 'th' }));
+    await expect(make(noMessages).getThreadMetadata('at', 'th')).rejects.toMatchObject({ status: 502 });
+
+    const offline = jest.fn(async () => {
+      throw new Error('offline');
+    });
+    await expect(make(offline).getThreadMetadata('at', 'th')).rejects.toMatchObject({ status: 502 });
   });
 });

@@ -73,6 +73,12 @@ async function connectedAccount(overrides = {}) {
 }
 
 describe('GET /api/gmail', () => {
+  it('says canRead: true once the header-only permission was granted', async () => {
+    await connectedAccount({ scopes: ['openid', SEND, 'https://www.googleapis.com/auth/gmail.metadata'] });
+    const res = await asUser(request(app).get('/api/gmail')).expect(200);
+    expect(res.body.data.account).toMatchObject({ canSend: true, canRead: true });
+  });
+
   it('needs a login', async () => {
     await request(app).get('/api/gmail').expect(401);
   });
@@ -86,7 +92,8 @@ describe('GET /api/gmail', () => {
     await connectedAccount();
     const res = await asUser(request(app).get('/api/gmail')).expect(200);
 
-    expect(res.body.data.account).toMatchObject({ email: 'me@gmail.com', status: 'connected', canSend: true });
+    // This account was connected before Step 33, so it cannot read replies yet
+    expect(res.body.data.account).toMatchObject({ email: 'me@gmail.com', status: 'connected', canSend: true, canRead: false });
     const text = JSON.stringify(res.body);
     expect(text).not.toContain('refresh');
     expect(text).not.toContain('v1.');
@@ -104,7 +111,9 @@ describe('POST /api/gmail/connect', () => {
     const url = new URL(res.body.data.url);
     const state = url.searchParams.get('state');
     expect(state.length).toBeGreaterThanOrEqual(40);
-    expect(url.searchParams.get('scope')).not.toContain('readonly');
+    // Send, plus header-only reading. Never the permissions that read the text of emails
+    expect(url.searchParams.get('scope')).toContain('gmail.metadata');
+    expect(url.searchParams.get('scope')).not.toMatch(/readonly|modify|mail\.google\.com|compose/);
 
     const cookie = res.headers['set-cookie'].find((line) => line.startsWith('rf_gmail_state='));
     expect(cookie).toContain(state);
