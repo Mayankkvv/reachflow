@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_DAILY_LIMIT, isValidTimeZone, minutesOf } from '../utils/sendWindow.js';
+import { MAX_DAILY_LIMIT, MAX_GAP_MINUTES, isValidTimeZone, minutesOf } from '../utils/sendWindow.js';
 
 const time = (label) =>
   z.string(`${label} is required`).refine((value) => minutesOf(value) !== null, `${label} must look like 09:30`);
@@ -20,6 +20,11 @@ export const sendSettingsSchema = z
       .int('Daily limit must be a whole number')
       .min(1, 'Daily limit must be at least 1')
       .max(MAX_DAILY_LIMIT, `Daily limit can be at most ${MAX_DAILY_LIMIT}`),
+    minGapMinutes: z
+      .number('Minutes between emails must be a number')
+      .int('Minutes between emails must be a whole number')
+      .min(0, 'Minutes between emails cannot be negative')
+      .max(MAX_GAP_MINUTES, `Minutes between emails can be at most ${MAX_GAP_MINUTES}`),
   })
   .refine((value) => minutesOf(value.startTime) < minutesOf(value.endTime), {
     message: 'The end time must be after the start time (hours that run past midnight are not supported)',

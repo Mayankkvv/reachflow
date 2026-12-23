@@ -64,3 +64,7 @@ No code bugs recorded. These are design risks.
 | KI-058 | An email due outside the hours is blocked, not delayed (D-057). A worker that was off over the end of the hours therefore blocks it, and the user schedules again | Limits | Automatic moving to the next opening would need a new approval design | Open |
 | KI-059 | The time-zone list comes from the browser; Chromium names India `Asia/Calcutta` and other browsers `Asia/Kolkata`. Both work on the server | Limits | None needed | Open |
 | KI-060 | Step 31 was checked by Claude with fakes and headless Chromium, not against real MongoDB, Gmail or a running worker | Limits | The user runs the Step 31 test | Open until the user reports |
+| KI-061 | A row saved at Step 31 has no gap value; reading it gives the default of 5 minutes, so the user's existing settings start enforcing a 5 minute gap until saved again | Limits | Expected; say so in the Step 32 instructions | Open |
+| KI-062 | The Scheduled page shows at most 100 upcoming and the 50 most recently changed finished emails, and has no filters | Overview | Later, if needed | Open |
+| KI-063 | The gap is checked before the send slot is taken, like the daily limit (KI-056) | Limits | Same later fix | Open |
+| KI-064 | Step 32 was checked by Claude with fakes and headless Chromium, not against real MongoDB, Gmail or a running worker | Limits | The user runs the Step 32 test | Open until the user reports |

@@ -39,6 +39,7 @@ export function toForm(settings) {
     endTime: settings.endTime === '24:00' ? '18:00' : settings.endTime,
     untilMidnight: settings.endTime === '24:00',
     dailyLimit: String(settings.dailyLimit),
+    minGapMinutes: String(settings.minGapMinutes),
   }
 }
 
@@ -51,5 +52,6 @@ export function toPayload(form) {
     endTime: form.untilMidnight ? '24:00' : form.endTime,
     // Empty or not a number stays NaN-free: the server then says what is wrong
     dailyLimit: form.dailyLimit.trim() === '' ? null : Number(form.dailyLimit),
+    minGapMinutes: form.minGapMinutes.trim() === '' ? null : Number(form.minGapMinutes),
   }
 }

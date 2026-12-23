@@ -43,6 +43,7 @@ export default function Layout() {
                 <NavLink to="/resumes" className={navClass}>Resumes</NavLink>
                 <NavLink to="/contacts" className={navClass}>Contacts</NavLink>
                 <NavLink to="/campaigns" className={navClass}>Campaigns</NavLink>
+                <NavLink to="/scheduled" className={navClass}>Scheduled</NavLink>
                 <NavLink to="/gmail" className={navClass}>Gmail</NavLink>
                 <NavLink to="/settings/sending" className={navClass}>Sending</NavLink>
                 <button

@@ -796,7 +796,7 @@ describe('reconcileSchedules', () => {
 // ------------------------------------------------- sending hours and daily limit (Step 31)
 
 // Mon to Fri, 09:00 to 18:00 in Kolkata, 20 a day
-const OFFICE = { timeZone: 'Asia/Kolkata', days: [1, 2, 3, 4, 5], startTime: '09:00', endTime: '18:00', dailyLimit: 20 };
+const OFFICE = { timeZone: 'Asia/Kolkata', days: [1, 2, 3, 4, 5], startTime: '09:00', endTime: '18:00', dailyLimit: 20, minGapMinutes: 0 };
 const useSettings = (settings) => jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => settings);
 
 // The first moment from 10 minutes ahead onward (stepping 15 minutes, within 7 days) that is a given weekday
@@ -904,6 +904,61 @@ describe('sending hours and daily limit when the worker sends', () => {
     const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 9);
 
     expect(await processSendJob(job())).toEqual({ outcome: 'sent' });
+    expect(planned).not.toHaveBeenCalled();
+  });
+});
+
+describe('gap between emails (Step 32)', () => {
+  const GAP = { ...OFFICE, days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', minGapMinutes: 5 };
+
+  it('refuses a time too close to another scheduled or sent email, and changes nothing', async () => {
+    useSettings(GAP);
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
+    jest.spyOn(Schedule, 'countDocuments').mockImplementation(async (filter) => (filter.sendAt?.$gt ? 1 : 0));
+    const res = await schedule().expect(409);
+    expect(res.body.errors[0].message).toMatch(/within 5 minutes of that time/);
+    expect(db.schedulesCreated).toBe(0);
+    expect(db.draft.status).toBe('approved');
+  });
+
+  it('asks for exactly the gap on both sides of the chosen time', async () => {
+    useSettings(GAP);
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 0);
+    const sendAt = new Date(Date.now() + 3 * 60 * MINUTE);
+    await schedule({ sendAt: sendAt.toISOString(), confirm: true }).expect(201);
+    const near = planned.mock.calls.map(([filter]) => filter).find((filter) => filter.sendAt?.$gt);
+    expect(near.sendAt.$gt.getTime()).toBe(sendAt.getTime() - 5 * MINUTE);
+    expect(near.sendAt.$lt.getTime()).toBe(sendAt.getTime() + 5 * MINUTE);
+  });
+
+  it('is switched off with a gap of 0', async () => {
+    useSettings({ ...GAP, minGapMinutes: 0 });
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 9);
+    await schedule().expect(201);
+    expect(planned.mock.calls.some(([filter]) => filter.sendAt?.$gt)).toBe(false);
+  });
+
+  it('makes the worker send nothing when an email went out a moment ago', async () => {
+    scheduledState();
+    useSettings(GAP);
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async (filter) => (filter.createdAt?.$gt ? 1 : 0));
+    const result = await processSendJob(job());
+    expect(result).toEqual({ outcome: 'blocked' });
+    expect(gmailCalls).toHaveLength(0);
+    expect(db.schedule.note).toMatch(/went out less than 5 minutes ago/);
+    expect(db.draft.status).toBe('approved');
+  });
+
+  it('gives the worker one minute of slack: it looks 4 minutes back for a gap of 5', async () => {
+    scheduledState();
+    useSettings(GAP);
+    const counted = jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 9);
+    expect(await processSendJob(job())).toEqual({ outcome: 'sent' });
+    const filter = counted.mock.calls.map(([f]) => f).find((f) => f.createdAt?.$gt);
+    expect(filter.createdAt.$lt.getTime() - filter.createdAt.$gt.getTime()).toBe(8 * MINUTE);
     expect(planned).not.toHaveBeenCalled();
   });
 });

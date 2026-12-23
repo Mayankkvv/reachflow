@@ -197,9 +197,16 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported "everything worked, all test cases passed" (2026-12-21); output not pasted
 - Commit: not recorded
 
-## 2026-12-22, Phase 7, Step 31: sending hours and daily limit (issued, awaiting results)
+## 2026-12-22, Phase 7, Step 31: sending hours and daily limit (verified 2026-12-23)
 - What: per-user settings (time zone, days, from and until time, emails per day). `GET/PUT /api/settings/sending`. The checks are added to `loadSendContext`, so the send preview, Send now, scheduling and the worker all use the same rules (D-057, D-058). A Sending page on the client; the schedule panel links to it.
 - Files: see NEXT_STEPS.md (server 6 new, 4 replaced, 5 test files; client 3 new, 3 replaced)
 - Checked by Claude (fakes for Google, Gmail and MongoDB; real Redis only for browser runs): server 25 suites, 499 tests; six deliberate breaks (end time inclusive, limit off by one, hours not enforced when scheduling, own schedule counted, hours never checked, sending/unknown not counted) each failed tests; browser: settings 22 checks, schedule 28, send 38, drafts 37, gmail 23, resolve 28. Day maths checked on days with 23 and 25 hours.
+- Tests: user reported "everything worked" (2026-12-23); output not pasted
+- Commit: not recorded
+
+## 2026-12-23, Phase 7, Step 32: gap between emails and the Scheduled page (issued, awaiting results)
+- What: `minGapMinutes` in the sending settings (D-059), checked inside `loadSendContext` for scheduling, Send now and the worker; `GET /api/schedules` and a Scheduled page listing upcoming and recent emails with today's count (D-060).
+- Files: see NEXT_STEPS.md (server 4 new, 9 replaced; client 2 new, 5 replaced)
+- Checked by Claude (fakes for Google, Gmail and MongoDB; real Redis only for browser runs): server 26 suites, 518 tests; seven deliberate breaks (gap never checked, no worker slack, schedules ignored, own message counted, one-sided window, overview reading another user's contacts or schedules) each failed tests; browser: settings 33 checks (including the gap and the Scheduled page), schedule 28, send 38, drafts 37, gmail 23, resolve 28. One browser check was flaky once (it did not wait) and was fixed.
 - Tests: awaiting the user
 - Commit: not recorded

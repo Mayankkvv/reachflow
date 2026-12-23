@@ -9,6 +9,7 @@ const pick = (row) => ({
   startTime: row.startTime,
   endTime: row.endTime,
   dailyLimit: row.dailyLimit,
+  minGapMinutes: row.minGapMinutes,
 });
 
 // The user's settings, or the defaults if they never saved any
@@ -53,4 +54,27 @@ export async function countForDay(userId, settings, at, { exceptOutreach } = {})
     planned = await Schedule.countDocuments(filter);
   }
   return { used, planned };
+}
+
+// How many other emails are sent, sending, or scheduled less than `gapMs` away from `at`
+// (exactly `gapMs` away is allowed). Schedules only matter for a time that is still ahead:
+// when the worker is sending right now, the other schedules are not "near" in any way that matters
+export async function countNearby(userId, at, gapMs, { exceptOutreach, includeSchedules } = {}) {
+  const from = new Date(at.getTime() - gapMs);
+  const to = new Date(at.getTime() + gapMs);
+
+  const messageFilter = {
+    user: userId,
+    status: { $in: ['sending', 'sent', 'unknown'] },
+    createdAt: { $gt: from, $lt: to },
+  };
+  if (exceptOutreach) messageFilter.outreach = { $ne: exceptOutreach };
+  let near = await Message.countDocuments(messageFilter);
+
+  if (includeSchedules) {
+    const scheduleFilter = { user: userId, status: { $in: ['scheduled', 'running'] }, sendAt: { $gt: from, $lt: to } };
+    if (exceptOutreach) scheduleFilter.outreach = { $ne: exceptOutreach };
+    near += await Schedule.countDocuments(scheduleFilter);
+  }
+  return near;
 }

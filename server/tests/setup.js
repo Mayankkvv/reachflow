@@ -34,6 +34,7 @@ SendSettings.findOne = async () => ({
   startTime: '00:00',
   endTime: '24:00',
   dailyLimit: 50,
+  minGapMinutes: 0,
 });
 Message.countDocuments = async () => 0;
 Schedule.countDocuments = async () => 0;

@@ -3,12 +3,15 @@
 
 // Anyone may set a limit up to this. It keeps personal outreach small and Gmail happy
 export const MAX_DAILY_LIMIT = 50;
+// Minimum time between two emails, in minutes. 0 switches the gap off
+export const MAX_GAP_MINUTES = 240;
 export const DEFAULT_SETTINGS = Object.freeze({
   timeZone: 'UTC',
   days: [1, 2, 3, 4, 5], // 0 = Sunday ... 6 = Saturday
   startTime: '09:00',
   endTime: '18:00',
   dailyLimit: 20,
+  minGapMinutes: 5,
 });
 
 // Is this a real IANA time zone name such as "Asia/Kolkata"?

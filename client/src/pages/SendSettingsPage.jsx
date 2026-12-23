@@ -184,6 +184,25 @@ export default function SendSettingsPage() {
             </p>
             {fieldError('dailyLimit')}
           </div>
+
+          <div>
+            <label htmlFor="minGapMinutes" className="font-medium">Minutes between emails</label>
+            <input
+              id="minGapMinutes"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={240}
+              value={form.minGapMinutes}
+              onChange={(event) => edit({ minGapMinutes: event.target.value })}
+              className={`${inputClass} max-w-[8rem]`}
+            />
+            <p className="mt-1 text-sm text-slate-600">
+              At least this long between one email and the next, so they do not go out back to back. 0 switches it
+              off. This is about pacing your outreach. It is not a way around Gmail's own checks.
+            </p>
+            {fieldError('minGapMinutes')}
+          </div>
         </fieldset>
 
         <div className="mt-5 text-sm text-slate-600">

@@ -501,7 +501,7 @@ describe('withOptOut', () => {
 });
 
 describe('daily limit and hours on a normal send (Step 31)', () => {
-  const ALL_DAY = { timeZone: 'UTC', days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 3 };
+  const ALL_DAY = { timeZone: 'UTC', days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 3, minGapMinutes: 0 };
 
   it('shows the limit in the preview and refuses to send when today is full', async () => {
     jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => ALL_DAY);
@@ -533,6 +533,28 @@ describe('daily limit and hours on a normal send (Step 31)', () => {
 
   it('does not apply the sending hours to a click on Send now', async () => {
     jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => ({ ...ALL_DAY, days: [], dailyLimit: 20 }));
+    await send().expect(201);
+  });
+});
+
+describe('gap between emails on a normal send (Step 32)', () => {
+  const GAP = { timeZone: 'UTC', days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 50, minGapMinutes: 10 };
+
+  it('stops a second email sent right after the first, in the preview and on send', async () => {
+    jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => GAP);
+    const counted = jest.spyOn(Message, 'countDocuments').mockImplementation(async (filter) => (filter.createdAt?.$gt ? 1 : 0));
+    const res = await preview().expect(200);
+    expect(res.body.data.preview.ready).toBe(false);
+    expect(res.body.data.preview.problems.join(' ')).toMatch(/went out less than 10 minutes ago/);
+    await send().expect(409);
+    expect(gmailCalls).toHaveLength(0);
+    const filter = counted.mock.calls.map(([f]) => f).find((f) => f.createdAt?.$gt);
+    expect(filter.createdAt.$lt.getTime() - filter.createdAt.$gt.getTime()).toBe(20 * 60 * 1000);
+  });
+
+  it('sends when nothing went out recently', async () => {
+    jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => GAP);
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
     await send().expect(201);
   });
 });

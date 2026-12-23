@@ -1,9 +1,10 @@
 # Architecture
 
-## Current (verified through Step 30; Step 31 issued, not yet verified)
+## Current (verified through Step 31; Step 32 issued, not yet verified)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes, contacts (with CSV import and Do Not Contact controls) and campaigns pages. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - Scheduling screen (Step 29, issued, not yet verified): `components/SchedulePanel.jsx` on `pages/DraftPage.jsx`, `api/schedule.js`, `lib/scheduleTime.js`. The page asks delivery, then schedule, then campaign and drafts; the panel only asks the server, which has the last word on time limits and checks.
-- Sending hours and daily limit (Step 31, issued, not yet verified): `utils/sendWindow.js` (pure time maths with Intl, no library), `models/SendSettings.js`, `services/sendSettings.service.js`, checked inside `loadSendContext` in `send.service.js`; `schedule.service.js` passes the chosen time. Client: `pages/SendSettingsPage.jsx`.
+- Sending hours and daily limit (Step 31, verified; Step 32 adds the gap, issued, not yet verified): `utils/sendWindow.js` (pure time maths with Intl, no library), `models/SendSettings.js`, `services/sendSettings.service.js`, checked inside `loadSendContext` in `send.service.js`; `schedule.service.js` passes the chosen time. Client: `pages/SendSettingsPage.jsx`.
+- Scheduled overview (Step 32, issued, not yet verified): `services/overview.service.js` reads the user's schedules plus campaign and contact names; client `pages/ScheduledPage.jsx`. Read-only.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
   - Layers: routes -> middleware (rate limit, validate) -> controllers -> services -> models.

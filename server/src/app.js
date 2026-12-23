@@ -9,6 +9,7 @@ import gmailRoutes from './routes/gmail.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import profileRoutes from './routes/profile.routes.js';
 import queueRoutes from './routes/queue.routes.js';
+import overviewRoutes from './routes/overview.routes.js';
 import sendSettingsRoutes from './routes/sendSettings.routes.js';
 import resumeRoutes from './routes/resume.routes.js';
 import suppressionRoutes from './routes/suppression.routes.js';
@@ -34,6 +35,7 @@ app.use('/api/suppressions', suppressionRoutes);
 app.use('/api/gmail', gmailRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/settings/sending', sendSettingsRoutes);
+app.use('/api/schedules', overviewRoutes);
 
 // These two must stay last
 app.use(notFound);

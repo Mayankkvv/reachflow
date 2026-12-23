@@ -1,5 +1,5 @@
 import { describeWindow, isInWindow } from '../utils/sendWindow.js';
-import { countForDay, loadSettings } from './sendSettings.service.js';
+import { countForDay, countNearby, loadSettings } from './sendSettings.service.js';
 import { withOptOut } from '../utils/optOut.js';
 import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
@@ -115,6 +115,25 @@ export async function loadSendContext(
     problems.push(
       `${at ? 'That time is' : 'Right now is'} outside your sending hours (${describeWindow(settings)}). Choose another time, or change your sending hours.`
     );
+  }
+  // Gap between emails (Step 32). A worker that is a minute late must not block the next email,
+  // so the worker's own check allows one minute less than the gap
+  if (existing?.status !== 'sent' && settings.minGapMinutes > 0) {
+    const ahead = Boolean(at) && at.getTime() > Date.now();
+    const minutes = scheduled && !ahead ? settings.minGapMinutes - 1 : settings.minGapMinutes;
+    if (minutes > 0) {
+      const near = await countNearby(userId, when, minutes * 60 * 1000, {
+        exceptOutreach: outreach._id,
+        includeSchedules: ahead,
+      });
+      if (near > 0) {
+        problems.push(
+          ahead
+            ? `Another email is sent or scheduled within ${settings.minGapMinutes} minutes of that time. Keep at least ${settings.minGapMinutes} minutes between emails, or change the gap in your sending settings.`
+            : `Another email went out less than ${settings.minGapMinutes} minutes ago. Wait a few minutes, or change the gap in your sending settings.`
+        );
+      }
+    }
   }
   if (existing?.status !== 'sent') {
     const { used, planned } = await countForDay(userId, settings, when, { exceptOutreach: outreach._id });

@@ -6,11 +6,11 @@ import { Message } from '../src/models/Message.js';
 import { Schedule } from '../src/models/Schedule.js';
 import { SendSettings } from '../src/models/SendSettings.js';
 import { User } from '../src/models/User.js';
-import { countForDay } from '../src/services/sendSettings.service.js';
+import { countForDay, countNearby } from '../src/services/sendSettings.service.js';
 
 const USER = '507f1f77bcf86cd799439011';
 const H = { 'X-ReachFlow-Client': 'web' };
-const GOOD = { timeZone: 'Asia/Kolkata', days: [5, 1, 3], startTime: '10:00', endTime: '17:30', dailyLimit: 12 };
+const GOOD = { timeZone: 'Asia/Kolkata', days: [5, 1, 3], startTime: '10:00', endTime: '17:30', dailyLimit: 12, minGapMinutes: 7 };
 
 let row; // the one settings row, or null
 let lastUpdate;
@@ -48,6 +48,7 @@ describe('GET /api/settings/sending', () => {
       startTime: '09:00',
       endTime: '18:00',
       dailyLimit: 20,
+      minGapMinutes: 5,
       saved: false,
       summary: 'Monday to Friday, 09:00 to 18:00 (UTC)',
       maxDailyLimit: 50,
@@ -72,6 +73,7 @@ describe('PUT /api/settings/sending', () => {
       startTime: '10:00',
       endTime: '17:30',
       dailyLimit: 12,
+      minGapMinutes: 7,
       saved: true,
       summary: 'Monday, Wednesday, Friday, 10:00 to 17:30 (Asia/Kolkata)',
     });
@@ -97,6 +99,10 @@ describe('PUT /api/settings/sending', () => {
     ['a limit above the maximum', { dailyLimit: 51 }],
     ['a limit with decimals', { dailyLimit: 2.5 }],
     ['a limit as text', { dailyLimit: '10' }],
+    ['a negative gap', { minGapMinutes: -1 }],
+    ['a gap above the maximum', { minGapMinutes: 241 }],
+    ['a gap with decimals', { minGapMinutes: 1.5 }],
+    ['a gap as text', { minGapMinutes: '5' }],
     ['an extra field', { favourite: 'yes' }],
   ])('refuses %s', async (_label, change) => {
     await put({ ...GOOD, ...change }).expect(400);
@@ -106,10 +112,14 @@ describe('PUT /api/settings/sending', () => {
   it('refuses a missing field', async () => {
     const { dailyLimit: _omit, ...rest } = GOOD;
     await put(rest).expect(400);
+    const { minGapMinutes: _gap, ...noGap } = GOOD;
+    await put(noGap).expect(400);
   });
 
   it('allows the whole day with 24:00 and the maximum limit', async () => {
     await put({ ...GOOD, startTime: '00:00', endTime: '24:00', dailyLimit: 50 }).expect(200);
+    await put({ ...GOOD, minGapMinutes: 0 }).expect(200); // a gap of 0 switches it off
+    await put({ ...GOOD, minGapMinutes: 240 }).expect(200);
   });
 });
 
@@ -141,5 +151,40 @@ describe('countForDay', () => {
     });
     expect(result).toEqual({ used: 1, planned: 2 });
     expect(spy.mock.calls[0][0]).toMatchObject({ user: USER, status: { $in: ['scheduled', 'running'] }, outreach: { $ne: 'abc' } });
+  });
+});
+
+describe('countNearby', () => {
+  const MIN = 60 * 1000;
+  const at = new Date('2026-12-30T10:00:00Z');
+
+  it('looks strictly less than the gap before and after, for sent and sending emails', async () => {
+    const spy = jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 1);
+    expect(await countNearby(USER, at, 5 * MIN)).toBe(1);
+    const filter = spy.mock.calls[0][0];
+    expect(filter.user).toBe(USER);
+    expect(filter.status).toEqual({ $in: ['sending', 'sent', 'unknown'] });
+    expect(filter.createdAt.$gt.toISOString()).toBe('2026-12-30T09:55:00.000Z');
+    expect(filter.createdAt.$lt.toISOString()).toBe('2026-12-30T10:05:00.000Z');
+    expect(filter.outreach).toBeUndefined();
+  });
+
+  it('leaves the email being checked out, and ignores schedules unless asked', async () => {
+    const spy = jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 4);
+    expect(await countNearby(USER, at, 5 * MIN, { exceptOutreach: 'abc' })).toBe(0);
+    expect(spy.mock.calls[0][0].outreach).toEqual({ $ne: 'abc' });
+    expect(planned).not.toHaveBeenCalled();
+  });
+
+  it('adds waiting and running schedules when asked', async () => {
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 1);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 2);
+    expect(await countNearby(USER, at, 5 * MIN, { exceptOutreach: 'abc', includeSchedules: true })).toBe(3);
+    const filter = planned.mock.calls[0][0];
+    expect(filter.status).toEqual({ $in: ['scheduled', 'running'] });
+    expect(filter.outreach).toEqual({ $ne: 'abc' });
+    expect(filter.sendAt.$gt.toISOString()).toBe('2026-12-30T09:55:00.000Z');
+    expect(filter.sendAt.$lt.toISOString()).toBe('2026-12-30T10:05:00.000Z');
   });
 });

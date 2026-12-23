@@ -1,4 +1,4 @@
-# Handoff (2026-12-22)
+# Handoff (2026-12-23)
 
 **ReachFlow:** AI referral and outreach CRM for job seekers. Every email and follow-up needs explicit user approval; AI never invents facts.
 
@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 7, Queue. **Last verified step:** 30 (opt-out line; user reported it working). **Current step:** 31 (sending hours and daily limit; issued, awaiting results).
-**Next after confirmation:** Step 32 (delays between sends and a campaign view of everything scheduled) (sending window, daily limit; decide D-041 and re-read Gmail's sender requirements first). Decisions: D-032 to D-058 accepted except D-047; D-047 proposed.
+**Phase:** 7, Queue. **Last verified step:** 31 (sending hours and daily limit; user reported it working). **Current step:** 32 (gap between emails and the Scheduled page; issued, awaiting results). It is the last step of Phase 7.
+**Next after confirmation:** Phase 8, reply detection (first re-read the Gmail API docs on read scopes and the rules in the user's files about tracked threads) (sending window, daily limit; decide D-041 and re-read Gmail's sender requirements first). Decisions: D-032 to D-060 accepted except D-047; D-047 proposed.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.

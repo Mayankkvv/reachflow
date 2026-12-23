@@ -129,5 +129,5 @@ erDiagram
   OUTREACH ||--o{ EMAILEVENT : receives
 ```
 
-## SendSettings (Step 31, issued; not yet verified)
-One row per user, unique on `user`. Fields: `timeZone` (IANA name), `days` (numbers 0 to 6, 0 = Sunday), `startTime` and `endTime` ("HH:MM", end may be "24:00"), `dailyLimit` (1 to 50), timestamps. No row means the defaults (UTC on the server, Monday to Friday, 09:00 to 18:00, 20 a day). The daily count is not stored: it is counted from `Message` (status sending, sent or unknown, by `createdAt`) and `Schedule` (scheduled or running, by `sendAt`).
+## SendSettings (Step 31, verified; `minGapMinutes` added in Step 32)
+One row per user, unique on `user`. Fields: `timeZone` (IANA name), `days` (numbers 0 to 6, 0 = Sunday), `startTime` and `endTime` ("HH:MM", end may be "24:00"), `dailyLimit` (1 to 50), `minGapMinutes` (0 to 240, default 5; rows saved before Step 32 read as 5), timestamps. No row means the defaults (UTC on the server, Monday to Friday, 09:00 to 18:00, 20 a day). The daily count is not stored: it is counted from `Message` (status sending, sent or unknown, by `createdAt`) and `Schedule` (scheduled or running, by `sendAt`).
