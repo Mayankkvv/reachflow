@@ -1,3 +1,5 @@
+import { describeWindow, isInWindow } from '../utils/sendWindow.js';
+import { countForDay, loadSettings } from './sendSettings.service.js';
 import { withOptOut } from '../utils/optOut.js';
 import mongoose from 'mongoose';
 import { Contact } from '../models/Contact.js';
@@ -22,7 +24,19 @@ const conflict = (message, errors) => new AppError(409, message, errors);
 // so the two can never disagree
 // "scheduled: true" is the worker sending an email the user scheduled earlier. Then the draft
 // and the person must be at the "scheduled" step instead of "approved"; everything else is identical
-export async function loadSendContext(userId, campaignId, outreachId, draftId, { withFile = false, scheduled = false } = {}) {
+//
+// Sending hours and the daily limit (Step 31):
+//  - the daily limit is checked for EVERY send: the day of `at` (default: now)
+//  - the sending hours are checked for scheduled sends: when scheduling (`at` = the chosen time,
+//    enforceWindow: true) and when the worker sends (now). A click on "Send now" is the user's own
+//    decision at that moment, so the hours do not stop it
+export async function loadSendContext(
+  userId,
+  campaignId,
+  outreachId,
+  draftId,
+  { withFile = false, scheduled = false, at = null, enforceWindow = scheduled } = {}
+) {
   const step = scheduled ? 'scheduled' : 'approved';
   const campaign = await findCampaign(userId, campaignId);
   const outreach = await findOutreach(userId, campaign, outreachId);
@@ -94,6 +108,22 @@ export async function loadSendContext(userId, campaignId, outreachId, draftId, {
   else if (!gmail.account.canSend) problems.push('The permission to send is missing. Reconnect Gmail.');
 
   if (campaign.resume && !resume) problems.push('The resume chosen for this campaign no longer exists.');
+
+  const settings = await loadSettings(userId);
+  const when = at ?? new Date();
+  if (enforceWindow && !isInWindow(settings, when)) {
+    problems.push(
+      `${at ? 'That time is' : 'Right now is'} outside your sending hours (${describeWindow(settings)}). Choose another time, or change your sending hours.`
+    );
+  }
+  if (existing?.status !== 'sent') {
+    const { used, planned } = await countForDay(userId, settings, when, { exceptOutreach: outreach._id });
+    if (used + planned >= settings.dailyLimit) {
+      problems.push(
+        `Your daily limit of ${settings.dailyLimit} emails is reached for ${at ? 'that day' : 'today'} (${used} sent${planned ? `, ${planned} already scheduled` : ''}). Choose another day, or change the limit.`
+      );
+    }
+  }
 
   return { campaign, outreach, draft, contact, existing, gmail, resume, problems };
 }

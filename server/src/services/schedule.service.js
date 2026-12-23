@@ -97,7 +97,8 @@ export async function createSchedule(userId, campaignId, outreachId, draftId, se
   // Nothing is changed if the queue cannot take the job
   await assertQueueReady();
 
-  const context = await loadSendContext(userId, campaignId, outreachId, draftId);
+  // The chosen time must be inside the sending hours and on a day that is not full
+  const context = await loadSendContext(userId, campaignId, outreachId, draftId, { at: sendAt, enforceWindow: true });
   const { campaign, outreach, draft, contact, problems } = context;
   if (problems.length > 0) {
     throw conflict(

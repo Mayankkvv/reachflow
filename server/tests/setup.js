@@ -1,6 +1,7 @@
 import { Draft } from '../src/models/Draft.js';
 import { Message } from '../src/models/Message.js';
 import { Schedule } from '../src/models/Schedule.js';
+import { SendSettings } from '../src/models/SendSettings.js';
 
 // Fake settings for tests only. Tests never read your real .env
 process.env.NODE_ENV = 'test';
@@ -23,3 +24,16 @@ process.env.TOKEN_ENCRYPTION_KEY = 'dGVzdC1vbmx5LWtleS10aGlydHktdHdvLWJ5dGVzISE=
 Draft.deleteMany = async () => ({ deletedCount: 0 });
 Message.deleteMany = async () => ({ deletedCount: 0 });
 Schedule.deleteMany = async () => ({ deletedCount: 0 });
+
+// Sending hours and the daily limit read three more collections. By default the tests see settings
+// that never get in the way (every day, all day, limit 50) and nothing sent yet, so no test depends
+// on the real clock. tests/sendSettings.test.js and the limit tests in send/schedule replace these
+SendSettings.findOne = async () => ({
+  timeZone: 'UTC',
+  days: [0, 1, 2, 3, 4, 5, 6],
+  startTime: '00:00',
+  endTime: '24:00',
+  dailyLimit: 50,
+});
+Message.countDocuments = async () => 0;
+Schedule.countDocuments = async () => 0;

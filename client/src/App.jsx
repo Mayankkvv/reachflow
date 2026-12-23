@@ -15,6 +15,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ResumesPage from './pages/ResumesPage.jsx'
+import SendSettingsPage from './pages/SendSettingsPage.jsx'
 import StatusPage from './pages/StatusPage.jsx'
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="resumes" element={<ResumesPage />} />
           <Route path="gmail" element={<GmailPage />} />
+          <Route path="settings/sending" element={<SendSettingsPage />} />
           <Route path="campaigns" element={<CampaignsPage />} />
           <Route path="campaigns/:id" element={<CampaignPage />} />
           <Route path="campaigns/:id/people/:outreachId" element={<DraftPage />} />

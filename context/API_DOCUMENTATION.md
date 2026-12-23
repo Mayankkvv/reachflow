@@ -171,6 +171,11 @@ Needs a login and the `X-ReachFlow-Client` header on changes. Nothing is sent by
 
 Worker result of a due schedule (`done` with `outcome`): `sent`; `refused` (Gmail said no, nothing sent); `unknown` (may have been sent, use the delivery check of Step 26); `blocked` (a safety check stopped it, for example Do Not Contact, edited text, Gmail disconnected; nothing sent). A schedule more than an hour late becomes `missed`. Files: `routes/campaign.routes.js`, `controllers/schedule.controller.js`, `services/schedule.service.js`, `validators/schedule.validator.js`, `models/Schedule.js`.
 
+## Sending settings (Step 31, issued; not yet verified by the user)
+- `GET /api/settings/sending` -> `data.settings` `{ timeZone, days (0 = Sunday), startTime, endTime ("24:00" allowed), dailyLimit, saved, summary, maxDailyLimit }`. `saved: false` means these are the defaults.
+- `PUT /api/settings/sending` (client header needed) body: the five fields, nothing else -> 200 with the saved settings. 400 for an unknown time zone, no days, a bad time, end not after start, limit outside 1 to 50, or an extra field.
+- New 409 reasons on `POST .../schedule`, `GET .../send-preview` and `POST .../send`: "outside your sending hours (...)" (scheduling and the worker only) and "Your daily limit of N emails is reached ...".
+
 ## Response format
 `{ success, message?, data? }`
 

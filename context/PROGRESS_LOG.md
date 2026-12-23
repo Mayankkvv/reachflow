@@ -190,9 +190,16 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported "everything worked" (2026-12-20); output not pasted
 - Commit: not recorded
 
-## 2026-12-21, Phase 7, Step 30: opt-out line in every email (issued, awaiting results)
+## 2026-12-21, Phase 7, Step 30: opt-out line in every email (verified 2026-12-21)
 - What: `withOptOut(body)` adds a blank line, `--` and one sentence at the end of every email, at send time only. The send preview returns the exact text, and the Send panel shows it. The draft, the approval and its fingerprint are unchanged. No one-click unsubscribe header (see D-055).
 - Files: server/{src/utils/optOut.js,src/services/send.service.js,tests/send.test.js}, client/src/components/{SendPanel,SchedulePanel}.jsx
 - Checked by Claude (fakes for Google, Gmail and MongoDB): server 23 suites, 423 tests; two deliberate breaks (line left out of the real email; line left out of the preview) each failed tests; browser runs: send 38 checks (including the email reaching Gmail with the line), schedule 28 checks.
+- Tests: user reported "everything worked, all test cases passed" (2026-12-21); output not pasted
+- Commit: not recorded
+
+## 2026-12-22, Phase 7, Step 31: sending hours and daily limit (issued, awaiting results)
+- What: per-user settings (time zone, days, from and until time, emails per day). `GET/PUT /api/settings/sending`. The checks are added to `loadSendContext`, so the send preview, Send now, scheduling and the worker all use the same rules (D-057, D-058). A Sending page on the client; the schedule panel links to it.
+- Files: see NEXT_STEPS.md (server 6 new, 4 replaced, 5 test files; client 3 new, 3 replaced)
+- Checked by Claude (fakes for Google, Gmail and MongoDB; real Redis only for browser runs): server 25 suites, 499 tests; six deliberate breaks (end time inclusive, limit off by one, hours not enforced when scheduling, own schedule counted, hours never checked, sending/unknown not counted) each failed tests; browser: settings 22 checks, schedule 28, send 38, drafts 37, gmail 23, resolve 28. Day maths checked on days with 23 and 25 hours.
 - Tests: awaiting the user
 - Commit: not recorded

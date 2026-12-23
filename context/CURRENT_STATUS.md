@@ -1,11 +1,11 @@
-# Current status (2026-12-21)
+# Current status (2026-12-22)
 
 Legend: Implemented / Verified / Partial / Not implemented / Blocked
 
 - **Phase:** 7, Queue (Phase 6, Gmail, is complete; Phases 1 to 5 are complete)
-- **Completed and verified:** Steps 1–29 (the scheduling screen was reported working on 2026-12-20: "everything worked"); Steps 1–28 (Phases 1 to 6, the queue foundation and scheduled sending of Phase 7; the user reported Step 27 working on 2026-12-16 and Step 28 on 2026-12-20: "all 418 tests passed of npm test everything done")
-- **Under development:** Step 30 (opt-out line added to every email, D-041). Server: `utils/optOut.js`, used by the send preview and the real send. Client: the Send panel shows the exact text. Instructions issued, awaiting results. Claude checked it with 423 server tests (23 suites), 2 deliberate breaks, and browser runs (send 38 checks, schedule 28 checks); never with real Gmail.
-- **Not started:** send windows (now Step 31) and daily limits (rest of Phase 7); Phases 8–11
+- **Completed and verified:** Steps 1–30 (the opt-out line was reported working on 2026-12-21: "everything worked, all test cases passed"); Steps 1–29 (the scheduling screen was reported working on 2026-12-20: "everything worked"); Steps 1–28 (Phases 1 to 6, the queue foundation and scheduled sending of Phase 7; the user reported Step 27 working on 2026-12-16 and Step 28 on 2026-12-20: "all 418 tests passed of npm test everything done")
+- **Under development:** Step 31 (sending hours and a daily limit). Server: `SendSettings` model, `GET/PUT /api/settings/sending`, checks inside `loadSendContext`. Client: Sending settings page. Instructions issued, awaiting results. Claude checked it with 25 suites / 499 tests, 6 deliberate breaks, and browser runs (settings 22, schedule 28, send 38, drafts 37, gmail 23, resolve 28 checks); never with real Gmail, Atlas or Redis in production.
+- **Not started:** delays between sends (Step 32) and daily limits (rest of Phase 7); Phases 8–11
 
 | Area | Status |
 |---|---|

@@ -9,6 +9,7 @@ import { GmailAccount } from '../src/models/GmailAccount.js';
 import { Message } from '../src/models/Message.js';
 import { Outreach } from '../src/models/Outreach.js';
 import { Resume } from '../src/models/Resume.js';
+import { SendSettings } from '../src/models/SendSettings.js';
 import { OPT_OUT_LINE, withOptOut } from '../src/utils/optOut.js';
 import { Suppression } from '../src/models/Suppression.js';
 import { User } from '../src/models/User.js';
@@ -496,5 +497,42 @@ describe('withOptOut', () => {
   });
   it('copes with an empty body', () => {
     expect(withOptOut(undefined)).toBe(`\n\n--\n${OPT_OUT_LINE}`);
+  });
+});
+
+describe('daily limit and hours on a normal send (Step 31)', () => {
+  const ALL_DAY = { timeZone: 'UTC', days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 3 };
+
+  it('shows the limit in the preview and refuses to send when today is full', async () => {
+    jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => ALL_DAY);
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 3);
+
+    const res = await preview().expect(200);
+    expect(res.body.data.preview.ready).toBe(false);
+    expect(res.body.data.preview.problems.join(' ')).toMatch(/daily limit of 3 emails is reached for today \(3 sent\)/);
+
+    await send().expect(409);
+    expect(gmailCalls).toHaveLength(0);
+  });
+
+  it('sends when there is still room', async () => {
+    jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => ALL_DAY);
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 2);
+    await send().expect(201);
+  });
+
+  it('does not let a refused or unrelated message count: only sending, sent and unknown do', async () => {
+    jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => ALL_DAY);
+    const counted = jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 0);
+    await preview().expect(200);
+    const filter = counted.mock.calls[0][0];
+    expect(filter.status).toEqual({ $in: ['sending', 'sent', 'unknown'] });
+    expect(filter.user).toBe(USER);
+    expect(filter.createdAt.$lt.getTime() - filter.createdAt.$gte.getTime()).toBe(24 * 60 * 60 * 1000);
+  });
+
+  it('does not apply the sending hours to a click on Send now', async () => {
+    jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => ({ ...ALL_DAY, days: [], dailyLimit: 20 }));
+    await send().expect(201);
   });
 });

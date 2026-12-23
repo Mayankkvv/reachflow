@@ -64,6 +64,8 @@ const { Message } = await import('../src/models/Message.js');
 const { Outreach } = await import('../src/models/Outreach.js');
 const { Resume } = await import('../src/models/Resume.js');
 const { Schedule } = await import('../src/models/Schedule.js');
+const { SendSettings } = await import('../src/models/SendSettings.js');
+const { zonedParts } = await import('../src/utils/sendWindow.js');
 const { Suppression } = await import('../src/models/Suppression.js');
 const { User } = await import('../src/models/User.js');
 const { sendLimiter } = await import('../src/middleware/rateLimit.js');
@@ -788,5 +790,120 @@ describe('reconcileSchedules', () => {
 
     expect(summary.errors).toBe(1);
     expect(db.schedule.status).toBe('scheduled'); // untouched: the next check tries again
+  });
+});
+
+// ------------------------------------------------- sending hours and daily limit (Step 31)
+
+// Mon to Fri, 09:00 to 18:00 in Kolkata, 20 a day
+const OFFICE = { timeZone: 'Asia/Kolkata', days: [1, 2, 3, 4, 5], startTime: '09:00', endTime: '18:00', dailyLimit: 20 };
+const useSettings = (settings) => jest.spyOn(SendSettings, 'findOne').mockImplementation(async () => settings);
+
+// The first moment from 10 minutes ahead onward (stepping 15 minutes, within 7 days) that is a given weekday
+// at a given Kolkata wall-clock time
+function kolkataMoment(weekday, hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const step = 15 * MINUTE;
+  const first = Math.ceil((Date.now() + 10 * MINUTE) / step) * step; // on a quarter hour
+  for (let t = first; t < Date.now() + 7 * 24 * 60 * MINUTE - step; t += step) {
+    const p = zonedParts(new Date(t), 'Asia/Kolkata');
+    if (p.weekday === weekday && p.minute === h * 60 + m) return new Date(t);
+  }
+  throw new Error('no such moment in the next 7 days');
+}
+
+describe('sending hours when scheduling', () => {
+  it('accepts a time inside the hours', async () => {
+    useSettings(OFFICE);
+    await schedule({ sendAt: kolkataMoment(2, '11:00').toISOString(), confirm: true }).expect(201);
+    expect(db.schedulesCreated).toBe(1);
+  });
+
+  it.each([
+    ['on a day that is not allowed', 0, '11:00'],
+    ['before the start time', 2, '08:45'],
+    ['exactly at the end time', 2, '18:00'],
+    ['after the end time', 3, '21:30'],
+  ])('refuses a time %s, and changes nothing', async (_label, weekday, hhmm) => {
+    useSettings(OFFICE);
+    const res = await schedule({ sendAt: kolkataMoment(weekday, hhmm).toISOString(), confirm: true }).expect(409);
+    expect(res.body.errors[0].message).toMatch(/outside your sending hours \(Monday to Friday, 09:00 to 18:00 \(Asia\/Kolkata\)\)/);
+    expect(db.schedulesCreated).toBe(0);
+    expect(fake.jobs.size).toBe(0);
+    expect(db.draft.status).toBe('approved');
+  });
+
+  it('accepts the last minute before the end time', async () => {
+    useSettings(OFFICE);
+    await schedule({ sendAt: kolkataMoment(2, '17:45').toISOString(), confirm: true }).expect(201);
+  });
+});
+
+describe('daily limit when scheduling', () => {
+  it('refuses when the day is already full of sent emails', async () => {
+    useSettings({ ...OFFICE, days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 5 });
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 5);
+    const res = await schedule().expect(409);
+    expect(res.body.errors[0].message).toMatch(/daily limit of 5 emails is reached for that day \(5 sent\)/);
+    expect(db.schedulesCreated).toBe(0);
+  });
+
+  it('counts emails other people are scheduled for that day, but not this person', async () => {
+    useSettings({ ...OFFICE, days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 5 });
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 2);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 3);
+    const res = await schedule().expect(409);
+    expect(res.body.errors[0].message).toMatch(/\(2 sent, 3 already scheduled\)/);
+
+    const filter = planned.mock.calls[0][0];
+    expect(filter.status).toEqual({ $in: ['scheduled', 'running'] });
+    expect(filter.outreach).toEqual({ $ne: db.outreach._id });
+    expect(filter.sendAt.$gte).toBeInstanceOf(Date);
+    expect(filter.sendAt.$lt.getTime() - filter.sendAt.$gte.getTime()).toBeLessThanOrEqual(25 * 60 * MINUTE);
+  });
+
+  it('allows the last place of the day', async () => {
+    useSettings({ ...OFFICE, days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 5 });
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 2);
+    jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 2);
+    await schedule().expect(201);
+  });
+});
+
+describe('sending hours and daily limit when the worker sends', () => {
+  it('sends nothing outside the hours, and hands the draft back', async () => {
+    scheduledState();
+    const today = zonedParts(new Date(), 'UTC').weekday;
+    useSettings({ ...OFFICE, timeZone: 'UTC', days: [0, 1, 2, 3, 4, 5, 6].filter((d) => d !== today) });
+
+    const result = await processSendJob(job());
+
+    expect(result).toEqual({ outcome: 'blocked' });
+    expect(gmailCalls).toHaveLength(0);
+    expect(db.schedule).toMatchObject({ status: 'done', outcome: 'blocked' });
+    expect(db.schedule.note).toMatch(/outside your sending hours/);
+    expect(db.draft.status).toBe('approved');
+  });
+
+  it('sends nothing when the day is full', async () => {
+    scheduledState();
+    useSettings({ ...OFFICE, days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 3 });
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 3);
+
+    const result = await processSendJob(job());
+
+    expect(result).toEqual({ outcome: 'blocked' });
+    expect(gmailCalls).toHaveLength(0);
+    expect(db.schedule.note).toMatch(/daily limit of 3/);
+  });
+
+  it('does not count scheduled emails when the worker sends right now', async () => {
+    scheduledState();
+    useSettings({ ...OFFICE, days: [0, 1, 2, 3, 4, 5, 6], startTime: '00:00', endTime: '24:00', dailyLimit: 3 });
+    jest.spyOn(Message, 'countDocuments').mockImplementation(async () => 2);
+    const planned = jest.spyOn(Schedule, 'countDocuments').mockImplementation(async () => 9);
+
+    expect(await processSendJob(job())).toEqual({ outcome: 'sent' });
+    expect(planned).not.toHaveBeenCalled();
   });
 });
