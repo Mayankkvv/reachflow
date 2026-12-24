@@ -211,9 +211,16 @@ Entry format: date, phase, step, what, files, tests, results, commit hash, limit
 - Tests: user reported "done" (2026-12-23); output not pasted
 - Commit: not recorded
 
-## 2026-12-23, Phase 8, Step 33: header-only Gmail read permission and a manual reply check (issued, awaiting results)
+## 2026-12-23, Phase 8, Step 33: header-only Gmail read permission and a manual reply check (verified 2026-12-24)
 - What: the Gmail connection now also asks for `gmail.metadata` (labels and headers, never the text; Google lists it as restricted, D-061). `canRead` in the public account. New `Reply` record (D-062). `POST .../replies/check` asks Gmail for ONE saved thread (`threads.get`, `format=metadata`, a short header list, no Subject) and stores what came back as `reply`, `auto-reply` or `bounce`; `GET .../replies` lists them. It changes nothing else (no stage, no follow-up, no Do Not Contact; D-063). A Replies panel on the person's page after the email is sent. Existing connections must disconnect and connect again.
 - Files: server/{src/services/{google,gmail,reply,contact,campaign}.service.js,src/models/Reply.js,src/utils/replyClassify.js,src/controllers/reply.controller.js,src/routes/campaign.routes.js,tests/{setup,google,gmail,reply,replyClassify}.test.js}, client/src/{api/replies.js,components/{RepliesPanel,DeliveryPanel}.jsx,pages/{DraftPage,GmailPage}.jsx}
 - Checked by Claude (fakes for Google, Gmail and MongoDB; real Redis only for browser runs): server 28 suites, 542 tests; seven deliberate breaks (own email counted as a reply, drafts counted, read permission not required, thread id not required, scope not requested, thread-not-found not handled, duplicates counted) each failed tests; browser: replies 20 checks, settings 33, schedule 28, send 38, drafts 37, gmail 23, resolve 28.
+- Tests: user reported "everything worked" (2026-12-24); output not pasted
+- Commit: not recorded
+
+## 2026-12-24, Phase 8, Step 34: the worker looks for replies by itself (issued, awaiting results)
+- What: `pollReplies` (`services/replyPoll.service.js`), run by a 10-minute timer in `worker.js` (first run one minute after start, never two at once). It takes only sent first emails with a saved thread id, sent within 30 days, from accounts that are connected and can read, whose person is still at stage `sent` and has no real reply or bounce; each thread at most every 30 minutes, at most 30 Gmail calls per run, a short pause between calls. A thread is claimed with one conditional update on `Message.replyCheckedAt` before Gmail is asked. After Gmail refuses or fails for one user the rest of that user's threads wait for the next run. It saves `Reply` rows only (D-063, D-064). The button shares the same `recordThread` code and also records the check time. The Replies panel shows "Last checked".
+- Files: server/{src/worker.js,src/services/{reply,replyPoll}.service.js,src/models/Message.js,tests/{reply,replyPoll}.test.js}, client/src/{api/replies.js,components/RepliesPanel.jsx}
+- Checked by Claude (fakes for Google, Gmail and MongoDB): server 29 suites, 553 tests; seven deliberate breaks (read permission not required, call cap removed, bounces not ending the watch, failing user not set aside, claim ignored, stage not checked, button not recording the time) each failed tests; browser: replies 22 checks, gmail 23, send 38. The worker timer itself was not run.
 - Tests: awaiting the user
 - Commit: not recorded

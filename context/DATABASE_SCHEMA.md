@@ -101,6 +101,8 @@ Indexes: unique user + outreach + kind (one email per person); user + campaign; 
 ### schedules (`server/src/models/Schedule.js`, Step 28, issued)
 One row per person (`user`, `outreach`, `kind: 'initial'`), reused when the person is scheduled again; unique index on those three. Fields: `campaign`, `contact`, `draft`, `draftVersion` (copied), `sendAt`, `status` (scheduled, running, done, cancelled, missed), `runId` (new on every scheduling; the Redis job id is `send_<runId>`), `outcome` (sent, refused, unknown, blocked), `note` (max 200, no text or secrets), `startedAt`, `events[{ status, at, note }]` (only ever added to). Other indexes: `{ status, sendAt }` (worker), `{ user, campaign }`, `{ user, contact }`. Deleted with its contact or campaign.
 
+`messages.replyCheckedAt` (Step 34): last time Gmail was asked about the thread; index `{kind, status, replyCheckedAt}`.
+
 ### replies (`server/src/models/Reply.js`, Step 33, issued)
 `user`, `outreach`, `campaign`, `contact` (ids), `gmailThreadId`, `gmailMessageId`, `kind` (`reply`, `auto-reply`, `bounce`), `fromAddress`, `receivedAt`, `detectedAt`, timestamps. Unique on `{user, gmailMessageId}`. No subject, text or snippet (D-062). Deleted with the contact or the campaign. `gmailaccounts.scopes` may now include `gmail.metadata`.
 

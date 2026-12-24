@@ -16,6 +16,7 @@ const KIND_LABELS = {
 // finds. It does not stop follow-ups, change the stage or add anyone to Do Not Contact
 export default function RepliesPanel({ campaignId, outreachId }) {
   const [replies, setReplies] = useState(null) // null while loading
+  const [lastCheckedAt, setLastCheckedAt] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState({ text: '', ok: true })
@@ -23,7 +24,10 @@ export default function RepliesPanel({ campaignId, outreachId }) {
   useEffect(() => {
     const controller = new AbortController()
     getReplies(campaignId, outreachId, controller.signal)
-      .then(setReplies)
+      .then((data) => {
+        setReplies(data.replies)
+        setLastCheckedAt(data.lastCheckedAt)
+      })
       .catch((failure) => {
         if (controller.signal.aborted) return
         setLoadError(readApiError(failure).message)
@@ -37,6 +41,7 @@ export default function RepliesPanel({ campaignId, outreachId }) {
     try {
       const answer = await checkReplies(campaignId, outreachId)
       setReplies(answer.replies)
+      setLastCheckedAt(answer.checkedAt)
       setResult({ text: answer.message, ok: answer.found })
     } catch (failure) {
       setResult({ text: readApiError(failure).message, ok: false })
@@ -94,8 +99,10 @@ export default function RepliesPanel({ campaignId, outreachId }) {
       </div>
 
       <p className="mt-3 text-xs text-slate-500">
-        This reads only the sender and labels of this one email thread, never what the message says. Nothing is
-        sent, and no follow-up is stopped yet. To change Gmail permissions, go to the{' '}
+        {lastCheckedAt ? `Last checked ${formatTime(lastCheckedAt)}. ` : 'Not checked yet. '}
+        While the worker is running, ReachFlow also looks by itself about every 30 minutes for a month after sending,
+        until the person replies or the email bounces. It reads only the sender and labels of this one email thread,
+        never what the message says. Nothing is sent, and no follow-up is stopped yet. To change Gmail permissions, go to the{' '}
         <Link to="/gmail" className="text-indigo-700 underline">
           Gmail page
         </Link>

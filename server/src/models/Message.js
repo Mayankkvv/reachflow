@@ -35,6 +35,8 @@ const messageSchema = new mongoose.Schema(
     gmailMessageId: { type: String },
     gmailThreadId: { type: String },
     sentAt: { type: Date },
+    // Last time Gmail was asked about this thread for replies (by the button or the worker)
+    replyCheckedAt: { type: Date },
 
     // Short notes, oldest first, only ever added to. Never holds text, tokens or secrets
     events: [
@@ -56,5 +58,7 @@ messageSchema.index({ user: 1, campaign: 1 });
 messageSchema.index({ user: 1, contact: 1 });
 // Later: find the email a Gmail thread belongs to
 messageSchema.index({ user: 1, gmailThreadId: 1 }, { sparse: true });
+// The worker's reply polling looks for sent emails that are due a check
+messageSchema.index({ kind: 1, status: 1, replyCheckedAt: 1 });
 
 export const Message = mongoose.model('Message', messageSchema);

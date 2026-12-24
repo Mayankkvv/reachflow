@@ -1,6 +1,7 @@
 // The worker: a second program that runs next to the API (npm run worker).
 // It takes jobs from the queue one at a time:
 //   ping : proves the worker and Redis work. Sends nothing
+//   reply check (not a queue job): every 10 minutes asks Gmail about tracked threads (Step 34)
 //   send : a reminder that an email the user scheduled is due. The schedule in MongoDB decides
 //          what happens, and the same safety checks as a click on Send run first
 import { Worker } from 'bullmq';
@@ -9,6 +10,7 @@ import { connectDB, disconnectDB } from './config/db.js';
 import { QUEUE_PREFIX, logRedisError, workerConnection } from './config/redis.js';
 import { OUTREACH_QUEUE } from './queues/outreachQueue.js';
 import { processOutreachJob } from './queues/processors.js';
+import { POLL_EVERY_MS, pollReplies } from './services/replyPoll.service.js';
 import { reconcileSchedules } from './services/schedule.service.js';
 
 if (!env.redisUrl) {
@@ -65,6 +67,27 @@ async function check() {
 await check();
 const timer = setInterval(check, 5 * 60 * 1000);
 
+// Looks for replies to sent emails (Step 34). Read-only toward Gmail, only for tracked threads,
+// a few at a time, never two at the same time. It saves what it finds and changes nothing else
+let polling = false;
+async function pollForReplies() {
+  if (polling) return;
+  polling = true;
+  try {
+    const result = await pollReplies();
+    if (result.checked || result.added || result.errors) {
+      console.log(`Reply check: ${result.checked} threads asked, ${result.added} new messages, ${result.errors} problems`);
+    }
+  } catch (error) {
+    console.error('Reply check failed:', error.name);
+  } finally {
+    polling = false;
+  }
+}
+const replyTimer = setInterval(pollForReplies, POLL_EVERY_MS);
+// First look a minute after start, so a restart loop never hammers Gmail
+const firstReplyTimer = setTimeout(pollForReplies, 60 * 1000);
+
 console.log('ReachFlow worker waiting for jobs. Press Ctrl+C to stop');
 
 // Ctrl+C or a host restart: finish the job in progress, then close.
@@ -75,6 +98,8 @@ async function shutdown(signal) {
   stopping = true;
   console.log(`${signal} received. Finishing the current job...`);
   clearInterval(timer);
+  clearInterval(replyTimer);
+  clearTimeout(firstReplyTimer);
   try {
     await worker.close();
     await disconnectDB();

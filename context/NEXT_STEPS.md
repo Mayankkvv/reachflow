@@ -1,14 +1,13 @@
 # Next steps
 
-- **Phase:** 8, Reply detection. **Current step:** 33, header-only Gmail read permission and a manual reply check (issued, awaiting results). Needs a real second Gmail address that can reply, and the user's own Google Cloud project.
-- **Exact next task:** user adds the `gmail.metadata` scope in Google Cloud (Google Auth Platform, Data Access), copies the Step 33 files, runs `npm test` in `server/` (expect 28 suites, 542 tests) and `npm run lint` and `npm run build` in `client/`, disconnects and connects Gmail again (ticking the new permission), sends a real email to their own second address (or opens a person already emailed), replies from that address, then presses Check Gmail for replies on the person's page.
-- **Prerequisites:** Step 32 committed (user reported it working on 2026-12-23).
-- **Files:** server/{src/services/{google,gmail,reply,contact,campaign}.service.js,src/models/Reply.js,src/utils/replyClassify.js,src/controllers/reply.controller.js,src/routes/campaign.routes.js,tests/{setup,google,gmail,reply,replyClassify}.test.js}, client/src/{api/replies.js,components/{RepliesPanel,DeliveryPanel}.jsx,pages/{DraftPage,GmailPage}.jsx}
-- **Expected:** the Gmail page shows "Reply checking is allowed" after reconnecting; the Replies panel appears after an email is sent; pressing Check lists a real reply as Reply, an out-of-office as Automatic answer and a failed delivery as Could not be delivered; pressing again adds nothing twice; nothing else changes (the person stays at stage sent, no follow-up, no Do Not Contact).
+- **Phase:** 8, Reply detection. **Current step:** 34, the worker looks for replies by itself (issued, awaiting results). Needs the Step 33 setup (Gmail reconnected with the read permission) and a second Gmail address that can reply.
+- **Exact next task:** user copies the Step 34 files, runs `npm test` in `server/` (expect 29 suites, 553 tests), `npm run lint` and `npm run build` in `client/`, starts the API and `npm run worker`, sends a real email to their own second address, replies from it, waits for the worker (first look one minute after start, then every 10 minutes, each thread at most every 30 minutes), and reloads the person's page: the reply appears and "Last checked" is filled in. The worker log prints "Reply check: N threads asked, N new messages".
+- **Prerequisites:** Step 33 committed (user reported it working on 2026-12-24).
+- **Files:** server/{src/worker.js,src/services/{reply,replyPoll}.service.js,src/models/Message.js,tests/{reply,replyPoll}.test.js}, client/src/{api/replies.js,components/RepliesPanel.jsx}
+- **Expected:** replies are found without pressing the button; a person with a real reply or a bounce is not asked about again; nothing but reply records and the check time changes.
 
 ## Next steps (plan)
-- 33 (current): permission, Reply record, manual check for one person
-- 34: polling worker job over tracked threads only (D-061), at a gentle rate, never for threads that already have a stop condition
+- 34 (current): polling in the worker (D-064)
 - 35: what a reply does: stop follow-ups, stage `replied`, notification, Do Not Contact suggestion (D-063)
 
 ## Later phases

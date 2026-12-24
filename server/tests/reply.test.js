@@ -84,6 +84,10 @@ beforeEach(async () => {
   );
   jest.spyOn(Message, 'findOne').mockImplementation(() => chain(db.sent));
   jest.spyOn(GmailAccount, 'findOne').mockImplementation(() => chain(db.account));
+  jest.spyOn(Message, 'updateOne').mockImplementation(async (filter, update) => {
+    db.checkedAt = update.$set.replyCheckedAt;
+    return { modifiedCount: 1 };
+  });
   jest.spyOn(GmailAccount, 'updateOne').mockImplementation(async () => ({}));
   jest.spyOn(Reply, 'find').mockImplementation(() => chain(db.replies.map((r) => Reply.hydrate(r))));
   jest.spyOn(Reply, 'updateOne').mockImplementation(async (filter, update, options) => {
@@ -123,6 +127,7 @@ describe('GET replies', () => {
     expect(res.body.data.replies).toHaveLength(1);
     expect(res.body.data.replies[0]).toMatchObject({ kind: 'reply', fromAddress: 'asha@example.com' });
     expect(JSON.stringify(res.body)).not.toContain('secret');
+    expect(res.body.data.lastCheckedAt).toBeNull();
     expect(calls).toHaveLength(0);
   });
 });
@@ -140,6 +145,8 @@ describe('POST replies/check', () => {
     expect(threadCalls()[0]).toContain('/threads/th-1?');
     expect(res.body.message).toBe('Nothing new');
     expect(res.body.data).toMatchObject({ found: true, added: 0, replies: [] });
+    // The time of the check is saved, so the worker does not ask again straight away
+    expect(db.checkedAt).toBeInstanceOf(Date);
   });
 
   it('stores a real reply, an automatic answer and a bounce, and skips our own email', async () => {

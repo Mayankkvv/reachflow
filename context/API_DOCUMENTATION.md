@@ -183,6 +183,7 @@ Worker result of a due schedule (`done` with `outcome`): `sent`; `refused` (Gmai
 ## Replies (Step 33, issued; not yet verified by the user; login cookie required; POST also needs the client header)
 - `GET /api/campaigns/:id/outreach/:outreachId/replies` returns `{ replies: [{ id, kind, fromAddress, receivedAt, detectedAt }] }` from ReachFlow's own records (`kind`: `reply`, `auto-reply`, `bounce`). Never contacts Google.
 - `POST /api/campaigns/:id/outreach/:outreachId/replies/check` asks Gmail about the one saved thread of the sent email and returns `{ found, added, checkedAt, replies }` with a message ("Found N new messages", "Nothing new", "Gmail could not find that email thread"). 409 if there is no sent email, Gmail is missing or ended, or the read permission is missing (reconnect); 409 if Gmail refuses the read; 502 if Gmail fails. Rate limited like the other Gmail calls. Changes nothing except the saved reply records.
+- `GET .../replies` also returns `lastCheckedAt` (when Gmail was last asked, by the button or the worker; null if never). `Message.replyCheckedAt` is saved by both.
 - `GET /api/gmail` now also returns `canRead` in `account`.
 
 ## Response format

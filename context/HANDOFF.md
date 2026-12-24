@@ -6,8 +6,8 @@
 
 **Local folder:** C:\Users\mayank\Desktop\reachflow. **Repo:** github.com/Mayankkvv/reachflow
 
-**Phase:** 8, Reply detection. **Last verified step:** 32 (gap between emails and the Scheduled page; user reported "done"). **Current step:** 33 (header-only Gmail read permission `gmail.metadata`, `Reply` record, manual "Check Gmail for replies" for one person; issued, awaiting results).
-**Next after confirmation:** Step 34, a polling worker job over tracked threads only; then Step 35, what a reply does. Decisions: D-032 to D-063 accepted except D-047; D-047 proposed.
+**Phase:** 8, Reply detection. **Last verified step:** 33 (header-only Gmail read permission `gmail.metadata`, `Reply` record, manual "Check Gmail for replies"; user reported it working). **Current step:** 34 (the worker looks for replies by itself; issued, awaiting results).
+**Next after confirmation:** Step 35, what a reply does. Decisions: D-032 to D-064 accepted except D-047; D-047 proposed.
 
 **Working rules**
 - Mentor a beginner: one step at a time, wait for confirmation, debug before moving on.

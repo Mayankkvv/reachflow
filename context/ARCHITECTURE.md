@@ -1,11 +1,12 @@
 # Architecture
 
-## Current (verified through Step 32; Step 33 issued, not yet verified)
+## Current (verified through Step 33; Step 34 issued, not yet verified)
 - `client/`: React + Tailwind + React Router; Axios calls `/api` through the Vite proxy; status page, auth screens, profile, resumes, contacts (with CSV import and Do Not Contact controls) and campaigns pages. `AuthProvider` restores the session with `/api/auth/me`; route guards are convenience only.
 - Scheduling screen (Step 29, issued, not yet verified): `components/SchedulePanel.jsx` on `pages/DraftPage.jsx`, `api/schedule.js`, `lib/scheduleTime.js`. The page asks delivery, then schedule, then campaign and drafts; the panel only asks the server, which has the last word on time limits and checks.
 - Sending hours and daily limit (Step 31, verified; Step 32 adds the gap, issued, not yet verified): `utils/sendWindow.js` (pure time maths with Intl, no library), `models/SendSettings.js`, `services/sendSettings.service.js`, checked inside `loadSendContext` in `send.service.js`; `schedule.service.js` passes the chosen time. Client: `pages/SendSettingsPage.jsx`.
 - Scheduled overview (Step 32, issued, not yet verified): `services/overview.service.js` reads the user's schedules plus campaign and contact names; client `pages/ScheduledPage.jsx`. Read-only.
 - Reply checking (Step 33, issued, not yet verified): scopes are now `openid email gmail.send gmail.metadata` (D-061). `google.service.getThreadMetadata` reads ONE thread (`threads.get`, `format=metadata`, a short list of headers, no Subject); 404 is `{found:false}`, 401/403/other failures throw so "could not look" is never shown as "no reply". `utils/replyClassify.js` tells reply, auto-reply and bounce from labels and headers only. `services/reply.service.js` finds the sent `Message` with a thread id, requires a connected account with `canRead`, and upserts `Reply` rows (unique per Gmail message). Nothing else is changed (D-063). Client: `components/RepliesPanel.jsx` on the draft page once the email is sent.
+- Reply polling (Step 34, issued, not yet verified): `services/replyPoll.service.js` `pollReplies`, started by a timer in `worker.js` (not a queue job). `reply.service.recordThread` is the single place that asks Gmail about a thread and saves `Reply` rows, used by both the button and the poll. See D-064.
 - `server/`: Express 5, ES modules, port 5000.
   - `server.js` connects to MongoDB, then listens; closes cleanly on SIGINT/SIGTERM.
   - Layers: routes -> middleware (rate limit, validate) -> controllers -> services -> models.

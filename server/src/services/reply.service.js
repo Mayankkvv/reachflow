@@ -30,7 +30,8 @@ async function listReplies(userId, outreach) {
 export async function getReplies(userId, campaignId, outreachId) {
   const campaign = await findCampaign(userId, campaignId);
   const outreach = await findOutreach(userId, campaign, outreachId);
-  return { replies: await listReplies(userId, outreach) };
+  const sent = await Message.findOne({ user: userId, outreach: outreach._id, kind: 'initial', status: 'sent' });
+  return { replies: await listReplies(userId, outreach), lastCheckedAt: sent?.replyCheckedAt ?? null };
 }
 
 // Asks Gmail about the ONE thread of the email ReachFlow sent to this person.
@@ -54,17 +55,18 @@ export async function checkReplies(userId, campaignId, outreachId) {
   }
 
   const { accessToken, account } = await getAccessToken(userId);
+  const result = await recordThread({ userId, outreach, sent, accessToken, account });
+  await Message.updateOne({ _id: sent._id, user: userId }, { $set: { replyCheckedAt: result.checkedAt } });
+  return { ...result, replies: await listReplies(userId, outreach) };
+}
+
+// Asks Gmail about ONE saved thread and saves what came back. Shared by the button above and by
+// the worker's polling (replyPoll.service.js), so both classify and store in exactly the same way.
+// Returns { found, added, checkedAt }. Throws if Gmail refuses or fails (never "no reply")
+export async function recordThread({ userId, outreach, sent, accessToken, account }) {
   const thread = await getThreadMetadata(accessToken, sent.gmailThreadId);
   const checkedAt = new Date();
-
-  if (!thread.found) {
-    return {
-      checkedAt,
-      found: false,
-      added: 0,
-      replies: await listReplies(userId, outreach),
-    };
-  }
+  if (!thread.found) return { checkedAt, found: false, added: 0 };
 
   // Our own address, both as connected now and as used for the email
   const mine = [account.email, sent.from];
@@ -96,5 +98,5 @@ export async function checkReplies(userId, campaignId, outreachId) {
     if (written.upsertedCount > 0) added += 1;
   }
 
-  return { checkedAt, found: true, added, replies: await listReplies(userId, outreach) };
+  return { checkedAt, found: true, added };
 }
